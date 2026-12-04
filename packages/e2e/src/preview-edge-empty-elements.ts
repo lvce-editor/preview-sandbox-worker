@@ -1,10 +1,10 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'preview.edge-empty-elements'
+export const name = 'preview-edge-empty-elements'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
   const filePath = `${tmpDir}/preview-edge-empty-elements.html`
   const html = '<!doctype html><html><body><div id="empty"></div><span id="after">after</span><hr><span id="last">last</span></body></html>'
   await FileSystem.writeFile(filePath, html)

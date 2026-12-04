@@ -1,13 +1,14 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'preview.keydown-event'
+export const name = 'preview-keydown-event'
 
+// Requires the integrated preview view and its editable sandbox document.
 export const skip = 1
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Preview, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Preview }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
   const filePath = `${tmpDir}/preview-test-keydown.html`
   const html = `<!DOCTYPE html>
 <html>
@@ -49,7 +50,6 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Preview
   await expect(jumps).toHaveText('0')
 
   // act
-  // @ts-ignore
   await Preview.handleKeyDown('0', 'a', '65')
   await Preview.handleKeyDown('0', ' ', '32')
 

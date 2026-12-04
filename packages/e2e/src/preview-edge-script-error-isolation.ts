@@ -1,10 +1,10 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'preview.edge-script-error-isolation'
+export const name = 'preview-edge-script-error-isolation'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
   const filePath = `${tmpDir}/preview-edge-script-error-isolation.html`
   const html = `<!doctype html><html><body><p id="result">pending</p>
       <script>throw new Error('intentional edge-case error')</script>

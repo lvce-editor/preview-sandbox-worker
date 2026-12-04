@@ -1,11 +1,11 @@
 /* eslint-disable @cspell/spellchecker */
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'preview.edge-unicode'
+export const name = 'preview-edge-unicode'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
   const filePath = `${tmpDir}/preview-edge-unicode.html`
   const html = '<!doctype html><html><body><p id="unicode">Zażółć gęślą jaźń · 你好 · مرحبا · 👩🏽‍💻</p></body></html>'
   await FileSystem.writeFile(filePath, html)

@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/prefer-readonly-parameter-types -- installs geometry methods on live DOM elements */
+import type { Element } from 'happy-dom-without-node'
 import * as GeometryState from '../GeometryState/GeometryState.ts'
 
 interface GeometryRectJson {
@@ -22,8 +24,8 @@ const toRect = (rect: GeometryRectJson): GeometryRectWithJson => {
   }
 }
 
-const getCanvasDimension = (element: any, name: 'width' | 'height'): number => {
-  const value = Number(element[name])
+const getCanvasDimension = (element: Element, name: 'width' | 'height'): number => {
+  const value = Number((element as Element & { readonly width?: number; readonly height?: number })[name])
   if (Number.isFinite(value)) {
     return value
   }
@@ -34,7 +36,7 @@ const getCanvasDimension = (element: any, name: 'width' | 'height'): number => {
   return 0
 }
 
-const getDirectCanvasChildRect = (element: any): GeometryRectWithJson | undefined => {
+const getDirectCanvasChildRect = (element: Element): GeometryRectWithJson | undefined => {
   const { children } = element
   if (!children) {
     return undefined
@@ -49,7 +51,7 @@ const getDirectCanvasChildRect = (element: any): GeometryRectWithJson | undefine
   return undefined
 }
 
-const getFallbackRect = (element: any): GeometryRectWithJson => {
+const getFallbackRect = (element: Element): GeometryRectWithJson => {
   const tagName = (element.tagName || '').toLowerCase()
   if (tagName === 'canvas') {
     const width = getCanvasDimension(element, 'width')
@@ -81,8 +83,9 @@ const getFallbackRect = (element: any): GeometryRectWithJson => {
   })
 }
 
-const patchElement = (uid: number, hdId: string, element: any): void => {
-  element.getBoundingClientRect = (): GeometryRectWithJson => {
+const patchElement = (uid: number, hdId: string, element: Element): void => {
+  const patched = element as unknown as { getBoundingClientRect: () => GeometryRectWithJson }
+  patched.getBoundingClientRect = (): GeometryRectWithJson => {
     const rect = GeometryState.getRect(uid, hdId)
     if (rect) {
       return toRect(rect)
@@ -91,7 +94,7 @@ const patchElement = (uid: number, hdId: string, element: any): void => {
   }
 }
 
-export const patchElementGeometry = (uid: number, elementMap: Readonly<Record<string, any>>): void => {
+export const patchElementGeometry = (uid: number, elementMap: Readonly<Record<string, Element>>): void => {
   for (const [hdId, element] of Object.entries(elementMap)) {
     patchElement(uid, hdId, element)
   }

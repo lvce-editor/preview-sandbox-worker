@@ -1,11 +1,11 @@
 /* eslint-disable @cspell/spellchecker */
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'preview.edge-form-constraints'
+export const name = 'preview-edge-form-constraints'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
   const filePath = `${tmpDir}/preview-edge-form-constraints.html`
   const html = `<!doctype html><html><body><input id="quantity" type="number" min="-5" max="10" step="0.5" value="0"><textarea id="note" minlength="2" maxlength="20" rows="3" cols="12"></textarea><p id="result">pending</p><script>
     const note = document.getElementById('note')

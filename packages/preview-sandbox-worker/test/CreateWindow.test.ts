@@ -1,5 +1,7 @@
 import { expect, test } from '@jest/globals'
+import type { SandboxCanvas } from '../test-fixtures/SandboxCanvas.ts'
 import { createWindow } from '../src/parts/CreateWindow/CreateWindow.ts'
+import { getElement } from '../test-fixtures/dom.ts'
 
 test('createWindow should create a window and document', () => {
   const html = '<html><body><div>hello</div></body></html>'
@@ -11,9 +13,8 @@ test('createWindow should create a window and document', () => {
 test('createWindow should parse HTML into document', () => {
   const html = '<html><body><div id="test">content</div></body></html>'
   const { document } = createWindow(html)
-  const element = document.querySelector('#test')
+  const element = getElement(document, '#test')
   expect(element).toBeDefined()
-  // @ts-ignore
   expect(element.textContent).toBe('content')
 })
 
@@ -63,7 +64,7 @@ test('createWindow should return fresh window instances for each call', () => {
 test('createWindow should handle canvas with id attribute', () => {
   const html = '<html><body><canvas id="game" width="320" height="480"></canvas></body></html>'
   const { document } = createWindow(html)
-  const canvas = document.querySelector('#game')
+  const canvas = getElement<SandboxCanvas>(document, '#game')
   expect(canvas).toBeDefined()
   expect(canvas?.getAttribute('id')).toBe('game')
   expect(canvas?.getAttribute('width')).toBe('320')

@@ -1,12 +1,13 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'preview.add-event-listener-global'
+export const name = 'preview-add-event-listener-global'
 
+// Requires the integrated preview view and its editable sandbox document.
 export const skip = 1
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Preview, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Preview }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
   const filePath = `${tmpDir}/preview-test-add-event-listener-global.html`
   const html = `<!DOCTYPE html>
 <html>

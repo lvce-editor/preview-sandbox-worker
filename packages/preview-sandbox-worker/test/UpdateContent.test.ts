@@ -1,6 +1,8 @@
-/* eslint-disable @typescript-eslint/prefer-readonly-parameter-types */
+import type { Event } from 'happy-dom-without-node'
 import { afterEach, beforeAll, expect, test } from '@jest/globals'
+/* eslint-disable @typescript-eslint/prefer-readonly-parameter-types */
 import { PreviewWorker } from '@lvce-editor/rpc-registry'
+import type { SandboxCanvas } from '../test-fixtures/SandboxCanvas.ts'
 import * as CanvasState from '../src/parts/CanvasState/CanvasState.ts'
 import * as GeometryState from '../src/parts/GeometryState/GeometryState.ts'
 import { executeCallback } from '../src/parts/GetOffscreenCanvas/GetOffscreenCanvas.ts'
@@ -11,21 +13,21 @@ import * as UpdateContent from '../src/parts/UpdateContent/UpdateContent.ts'
 class MockOffscreenCanvas {
   width: number
   height: number
-  readonly oncontextlost: ((this: any, ev: Readonly<Event>) => any) | null = null
-  readonly oncontextrestored: ((this: any, ev: Readonly<Event>) => any) | null = null
+  readonly oncontextlost: ((this: unknown, ev: Readonly<Event>) => unknown) | null = null
+  readonly oncontextrestored: ((this: unknown, ev: Readonly<Event>) => unknown) | null = null
 
   constructor(width: number, height: number) {
     this.width = width
     this.height = height
   }
 
-  getContext(_type: string): any {
+  getContext(_type: string): unknown {
     return {
       fillRect: (): void => {},
     }
   }
 
-  transferToImageBitmap(): any {
+  transferToImageBitmap(): unknown {
     return {}
   }
 
@@ -33,9 +35,9 @@ class MockOffscreenCanvas {
     return new Blob()
   }
 
-  addEventListener(_type: string, _listener: any, _options?: Readonly<boolean | AddEventListenerOptions>): void {}
+  addEventListener(_type: string, _listener: unknown, _options?: Readonly<boolean | AddEventListenerOptions>): void {}
 
-  removeEventListener(_type: string, _listener: any, _options?: Readonly<boolean | EventListenerOptions>): void {}
+  removeEventListener(_type: string, _listener: unknown, _options?: Readonly<boolean | EventListenerOptions>): void {}
 
   dispatchEvent(_event: Readonly<Event>): boolean {
     return true
@@ -44,8 +46,7 @@ class MockOffscreenCanvas {
 
 beforeAll(() => {
   if (!('OffscreenCanvas' in globalThis)) {
-    // @ts-ignore
-    globalThis.OffscreenCanvas = MockOffscreenCanvas
+    Object.assign(globalThis, { OffscreenCanvas: MockOffscreenCanvas })
   }
 })
 
@@ -71,7 +72,7 @@ test('updateContent should expose geometry snapshot rects during script executio
 
   using _mockRpc = PreviewWorker.registerMockRpc({
     'Preview.createOffscreenCanvas': (_previewUid: number, id: number) => {
-      executeCallback(id, new MockOffscreenCanvas(320, 180), 7)
+      executeCallback(id, new MockOffscreenCanvas(320, 180) as unknown as OffscreenCanvas, 7)
     },
   })
 
@@ -97,7 +98,7 @@ test('updateContent should expose geometry snapshot rects during script executio
 
   const state = HappyDomState.get(uid)
   expect(state).toBeDefined()
-  expect((state?.window as any).__rect).toBe(
+  expect((state?.window as { readonly __rect?: string } | undefined)?.__rect).toBe(
     JSON.stringify({
       bottom: 193,
       height: 180,
@@ -116,7 +117,7 @@ test('updateContent should let direct canvas parents reuse canvas fallback rects
 
   using _mockRpc = PreviewWorker.registerMockRpc({
     'Preview.createOffscreenCanvas': (_previewUid: number, id: number) => {
-      executeCallback(id, new MockOffscreenCanvas(320, 180), 7)
+      executeCallback(id, new MockOffscreenCanvas(320, 180) as unknown as OffscreenCanvas, 7)
     },
   })
 
@@ -142,7 +143,7 @@ test('updateContent should let direct canvas parents reuse canvas fallback rects
 
   const state = HappyDomState.get(uid)
   expect(state).toBeDefined()
-  expect((state?.window as any).__rect).toBe(
+  expect((state?.window as { readonly __rect?: string } | undefined)?.__rect).toBe(
     JSON.stringify({
       bottom: 180,
       height: 180,
@@ -162,7 +163,7 @@ test('updateContent should provide a synchronous context for a script-created ca
 
   using _mockRpc = PreviewWorker.registerMockRpc({
     'Preview.createOffscreenCanvas': (_previewUid: number, id: number) => {
-      executeCallback(id, offscreenCanvas, 17)
+      executeCallback(id, offscreenCanvas as unknown as OffscreenCanvas, 17)
     },
   })
 
@@ -183,8 +184,8 @@ test('updateContent should provide a synchronous context for a script-created ca
   expect(result.error).toBeNull()
   expect(result.errorMessage).toBe('')
   const state = HappyDomState.get(uid)
-  const canvas = state?.document.querySelector('canvas') as any
-  expect((state?.window as any).__hasContext).toBe(true)
+  const canvas = state?.document.querySelector('canvas') as SandboxCanvas
+  expect((state?.window as { readonly __hasContext?: boolean } | undefined)?.__hasContext).toBe(true)
   expect(canvas.__canvasId).toBe(17)
   expect(canvas.dataset.id).toBe('17')
   expect(canvas.width).toBe(640)
@@ -194,7 +195,7 @@ test('updateContent should provide a synchronous context for a script-created ca
   expect(CanvasState.get(uid)?.instances).toHaveLength(1)
 
   const serialized = SerializeHappyDom.serialize(state!.document)
-  expect(serialized.dom.some((node: any) => node.uid === 17)).toBe(true)
+  expect(serialized.dom.some((node) => node.uid === 17)).toBe(true)
 })
 
 test('updateContent should preserve normal createElement behavior', async () => {

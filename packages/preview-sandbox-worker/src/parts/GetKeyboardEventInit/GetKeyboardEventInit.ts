@@ -110,7 +110,10 @@ const getLegacyKeyCode = (normalizedCode: string, code: string | number): number
   return 0
 }
 
-export const getKeyboardEventInit = (key: string, code: string | number): any => {
+export const getKeyboardEventInit = (
+  key: string,
+  code: string | number,
+): { readonly code: string; readonly key: string; readonly keyCode: number } => {
   const normalizedCode = getNormalizedCode(key, code)
   const normalizedKey = getNormalizedKey(key, normalizedCode)
   const keyCode = getLegacyKeyCode(normalizedCode, code)

@@ -1,10 +1,10 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'preview.edge-body-attributes'
+export const name = 'preview-edge-body-attributes'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
   const filePath = `${tmpDir}/preview-edge-body-attributes.html`
   const html = `<!doctype html><html><body class="page compact" lang="de" dir="rtl"><p id="result">pending</p><script>
     const body = document.body

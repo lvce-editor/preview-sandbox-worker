@@ -8,7 +8,7 @@
     "ghcr.io/devcontainers/features/desktop-lite:1": {}
   },
   "forwardPorts": [3000],
-  "image": "mcr.microsoft.com/devcontainers/javascript-node:24",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:26",
   "postCreateCommand": "npm ci && cd packages/e2e && sudo npx playwright install-deps",
   "postStartCommand": "npm run dev",
   "remoteUser": "node"

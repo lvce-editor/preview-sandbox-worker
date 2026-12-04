@@ -1,10 +1,10 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'preview.edge-script-update-attributes'
+export const name = 'preview-edge-script-update-attributes'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
   const filePath = `${tmpDir}/preview-edge-script-update-attributes.html`
   const html = `<!doctype html><html><body><div id="target" class="before" data-state="idle">content</div><p id="result">pending</p><script>
       const target = document.getElementById('target')

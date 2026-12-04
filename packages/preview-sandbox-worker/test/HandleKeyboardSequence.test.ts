@@ -1,3 +1,4 @@
+import type { KeyboardEvent } from 'happy-dom-without-node'
 import { afterEach, expect, test } from '@jest/globals'
 import { Window } from 'happy-dom-without-node'
 import * as HandleKeydown from '../src/parts/HandleKeydown/HandleKeydown.ts'
@@ -21,16 +22,16 @@ test('repeated keyboard events keep targeting the same element', async () => {
   })
 
   const events: string[] = []
-  window.addEventListener('keydown', (event: any) => {
-    events.push(`down:${event.code}`)
+  window.addEventListener('keydown', (event: unknown) => {
+    events.push(`down:${(event as KeyboardEvent).code}`)
   })
-  window.addEventListener('keyup', (event: any) => {
-    events.push(`up:${event.code}`)
+  window.addEventListener('keyup', (event: unknown) => {
+    events.push(`up:${(event as KeyboardEvent).code}`)
   })
 
-  await HandleKeydown.handleKeydown(uid, 'canvas', ' ', 'event.code')
-  await HandleKeyup.handleKeyup(uid, 'canvas', ' ', 'event.code')
-  await HandleKeydown.handleKeydown(uid, 'canvas', ' ', 'event.code')
+  HandleKeydown.handleKeydown(uid, 'canvas', ' ', 'event.code')
+  HandleKeyup.handleKeyup(uid, 'canvas', ' ', 'event.code')
+  HandleKeydown.handleKeydown(uid, 'canvas', ' ', 'event.code')
 
   expect(events).toEqual(['down:Space', 'up:Space', 'down:Space'])
 })

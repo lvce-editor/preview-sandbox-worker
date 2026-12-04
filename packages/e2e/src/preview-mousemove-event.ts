@@ -1,13 +1,14 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'preview.mousemove-event'
+export const name = 'preview-mousemove-event'
 
+// Requires the integrated preview view and its editable sandbox document.
 export const skip = 1
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
   const filePath = `${tmpDir}/preview-test-mousemove-${Date.now()}.html`
   const html = `<!DOCTYPE html>
 <html>

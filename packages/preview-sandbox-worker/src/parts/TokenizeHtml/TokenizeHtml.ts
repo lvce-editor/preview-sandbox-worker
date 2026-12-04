@@ -58,13 +58,13 @@ export const tokenizeHtml = (text: string): readonly HtmlToken[] => {
     const part = text.slice(index)
     switch (state) {
       case State.AfterAttributeEqualSign:
-        if ((next = part.match(RE_DOUBLE_QUOTE))) {
+        if ((next = RE_DOUBLE_QUOTE.exec(part))) {
           token = TokenType.AttributeQuoteStart
           state = State.InsideAttributeAfterDoubleQuote
-        } else if ((next = part.match(RE_ANGLE_BRACKET_CLOSE))) {
+        } else if ((next = RE_ANGLE_BRACKET_CLOSE.exec(part))) {
           token = TokenType.ClosingAngleBracket
           state = State.TopLevelContent
-        } else if ((next = part.match(RE_ATTRIBUTE_TEXT))) {
+        } else if ((next = RE_ATTRIBUTE_TEXT.exec(part))) {
           token = TokenType.AttributeValue
           state = State.InsideOpeningTag
         } else {
@@ -72,16 +72,16 @@ export const tokenizeHtml = (text: string): readonly HtmlToken[] => {
         }
         break
       case State.AfterAttributeName:
-        if ((next = part.match(RE_EQUAL_SIGN))) {
+        if ((next = RE_EQUAL_SIGN.exec(part))) {
           token = TokenType.AttributeEqualSign
           state = State.AfterAttributeEqualSign
-        } else if ((next = part.match(RE_ANGLE_BRACKET_CLOSE))) {
+        } else if ((next = RE_ANGLE_BRACKET_CLOSE.exec(part))) {
           token = TokenType.ClosingAngleBracket
           state = State.TopLevelContent
-        } else if ((next = part.match(RE_WHITESPACE))) {
+        } else if ((next = RE_WHITESPACE.exec(part))) {
           token = TokenType.WhitespaceInsideOpeningTag
           state = State.InsideOpeningTagAfterWhitespace
-        } else if ((next = part.match(RE_ANGLE_BRACKET_OPEN))) {
+        } else if ((next = RE_ANGLE_BRACKET_OPEN.exec(part))) {
           token = TokenType.OpeningAngleBracket
           state = State.AfterOpeningAngleBracket
         } else {
@@ -89,13 +89,13 @@ export const tokenizeHtml = (text: string): readonly HtmlToken[] => {
         }
         break
       case State.AfterAttributeValueClosingQuote:
-        if ((next = part.match(RE_ANGLE_BRACKET_CLOSE))) {
+        if ((next = RE_ANGLE_BRACKET_CLOSE.exec(part))) {
           token = TokenType.ClosingAngleBracket
           state = State.TopLevelContent
-        } else if ((next = part.match(RE_WHITESPACE))) {
+        } else if ((next = RE_WHITESPACE.exec(part))) {
           token = TokenType.WhitespaceInsideOpeningTag
           state = State.InsideOpeningTagAfterWhitespace
-        } else if ((next = part.match(RE_SELF_CLOSING))) {
+        } else if ((next = RE_SELF_CLOSING.exec(part))) {
           token = TokenType.ClosingAngleBracket
           state = State.TopLevelContent
         } else {
@@ -103,7 +103,7 @@ export const tokenizeHtml = (text: string): readonly HtmlToken[] => {
         }
         break
       case State.AfterAttributeValueInsideDoubleQuote:
-        if ((next = part.match(RE_DOUBLE_QUOTE))) {
+        if ((next = RE_DOUBLE_QUOTE.exec(part))) {
           token = TokenType.AttributeQuoteEnd
           state = State.AfterAttributeValueClosingQuote
         } else {
@@ -111,10 +111,10 @@ export const tokenizeHtml = (text: string): readonly HtmlToken[] => {
         }
         break
       case State.AfterClosingTagName:
-        if ((next = part.match(RE_ANGLE_BRACKET_CLOSE))) {
+        if ((next = RE_ANGLE_BRACKET_CLOSE.exec(part))) {
           token = TokenType.ClosingAngleBracket
           state = State.TopLevelContent
-        } else if ((next = part.match(RE_WHITESPACE))) {
+        } else if ((next = RE_WHITESPACE.exec(part))) {
           token = TokenType.Content
           state = State.TopLevelContent
         } else {
@@ -122,13 +122,13 @@ export const tokenizeHtml = (text: string): readonly HtmlToken[] => {
         }
         break
       case State.AfterClosingTagSlash:
-        if ((next = part.match(RE_TAGNAME))) {
+        if ((next = RE_TAGNAME.exec(part))) {
           token = TokenType.TagNameEnd
           state = State.AfterClosingTagName
-        } else if ((next = part.match(RE_WHITESPACE))) {
+        } else if ((next = RE_WHITESPACE.exec(part))) {
           token = TokenType.WhitespaceAfterClosingTagSlash
           state = State.TopLevelContent
-        } else if ((next = part.match(RE_ANGLE_BRACKET_CLOSE))) {
+        } else if ((next = RE_ANGLE_BRACKET_CLOSE.exec(part))) {
           token = TokenType.ClosingAngleBracket
           state = State.TopLevelContent
         } else {
@@ -136,10 +136,10 @@ export const tokenizeHtml = (text: string): readonly HtmlToken[] => {
         }
         break
       case State.AfterExclamationMark:
-        if ((next = part.match(RE_DASH_DASH))) {
+        if ((next = RE_DASH_DASH.exec(part))) {
           token = TokenType.StartCommentDashes
           state = State.InsideComment
-        } else if ((next = part.match(RE_DOCTYPE))) {
+        } else if ((next = RE_DOCTYPE.exec(part))) {
           token = TokenType.Doctype
           state = State.InsideOpeningTag
         } else {
@@ -147,26 +147,26 @@ export const tokenizeHtml = (text: string): readonly HtmlToken[] => {
         }
         break
       case State.AfterOpeningAngleBracket:
-        if ((next = part.match(RE_TAGNAME))) {
+        if ((next = RE_TAGNAME.exec(part))) {
           token = TokenType.TagNameStart
           state = State.InsideOpeningTag
           // Track raw-text elements so we can switch to raw content mode after >
           if (RAW_TEXT_ELEMENTS.has(next[0].toLowerCase())) {
             rawTextTagName = next[0].toLowerCase()
           }
-        } else if ((next = part.match(RE_SLASH))) {
+        } else if ((next = RE_SLASH.exec(part))) {
           token = TokenType.ClosingTagSlash
           state = State.AfterClosingTagSlash
-        } else if ((next = part.match(RE_WHITESPACE))) {
+        } else if ((next = RE_WHITESPACE.exec(part))) {
           token = TokenType.WhitespaceAfterOpeningTagOpenAngleBracket
           state = State.TopLevelContent
-        } else if ((next = part.match(RE_ANGLE_BRACKET_CLOSE))) {
+        } else if ((next = RE_ANGLE_BRACKET_CLOSE.exec(part))) {
           token = TokenType.ClosingAngleBracket
           state = State.TopLevelContent
-        } else if ((next = part.match(RE_EXCLAMATION_MARK))) {
+        } else if ((next = RE_EXCLAMATION_MARK.exec(part))) {
           token = TokenType.ExclamationMark
           state = State.AfterExclamationMark
-        } else if ((next = part.match(RE_ANY_TEXT))) {
+        } else if ((next = RE_ANY_TEXT.exec(part))) {
           token = TokenType.Text
           state = State.TopLevelContent
         } else {
@@ -174,10 +174,10 @@ export const tokenizeHtml = (text: string): readonly HtmlToken[] => {
         }
         break
       case State.InsideAttributeAfterDoubleQuote:
-        if ((next = text.slice(index).match(RE_ATTRIBUTE_VALUE_INSIDE_DOUBLE_QUOTE))) {
+        if ((next = RE_ATTRIBUTE_VALUE_INSIDE_DOUBLE_QUOTE.exec(text.slice(index)))) {
           token = TokenType.AttributeValue
           state = State.AfterAttributeValueInsideDoubleQuote
-        } else if ((next = part.match(RE_DOUBLE_QUOTE))) {
+        } else if ((next = RE_DOUBLE_QUOTE.exec(part))) {
           token = TokenType.AttributeQuoteEnd
           state = State.AfterAttributeValueClosingQuote
         } else {
@@ -185,10 +185,10 @@ export const tokenizeHtml = (text: string): readonly HtmlToken[] => {
         }
         break
       case State.InsideComment:
-        if ((next = part.match(RE_BLOCK_COMMENT_CONTENT))) {
+        if ((next = RE_BLOCK_COMMENT_CONTENT.exec(part))) {
           token = TokenType.Comment
           state = State.InsideComment
-        } else if ((next = part.match(RE_COMMENT_END))) {
+        } else if ((next = RE_COMMENT_END.exec(part))) {
           token = TokenType.EndCommentTag
           state = State.TopLevelContent
         } else {
@@ -196,13 +196,13 @@ export const tokenizeHtml = (text: string): readonly HtmlToken[] => {
         }
         break
       case State.InsideOpeningTag:
-        if ((next = part.match(RE_ANGLE_BRACKET_CLOSE))) {
+        if ((next = RE_ANGLE_BRACKET_CLOSE.exec(part))) {
           token = TokenType.ClosingAngleBracket
           state = State.TopLevelContent
-        } else if ((next = part.match(RE_WHITESPACE))) {
+        } else if ((next = RE_WHITESPACE.exec(part))) {
           token = TokenType.WhitespaceInsideOpeningTag
           state = State.InsideOpeningTagAfterWhitespace
-        } else if ((next = part.match(RE_TAG_TEXT))) {
+        } else if ((next = RE_TAG_TEXT.exec(part))) {
           token = TokenType.Text
           state = State.TopLevelContent
         } else {
@@ -210,16 +210,16 @@ export const tokenizeHtml = (text: string): readonly HtmlToken[] => {
         }
         break
       case State.InsideOpeningTagAfterWhitespace:
-        if ((next = part.match(RE_ATTRIBUTE_NAME))) {
+        if ((next = RE_ATTRIBUTE_NAME.exec(part))) {
           token = TokenType.AttributeName
           state = State.AfterAttributeName
-        } else if ((next = part.match(RE_ANGLE_BRACKET_CLOSE))) {
+        } else if ((next = RE_ANGLE_BRACKET_CLOSE.exec(part))) {
           token = TokenType.ClosingAngleBracket
           state = State.TopLevelContent
-        } else if ((next = part.match(RE_SELF_CLOSING))) {
+        } else if ((next = RE_SELF_CLOSING.exec(part))) {
           token = TokenType.ClosingAngleBracket
           state = State.TopLevelContent
-        } else if ((next = part.match(RE_TEXT))) {
+        } else if ((next = RE_TEXT.exec(part))) {
           token = TokenType.AttributeName
           state = State.AfterAttributeName
         } else {
@@ -276,19 +276,19 @@ export const tokenizeHtml = (text: string): readonly HtmlToken[] => {
         break
       }
       case State.TopLevelContent:
-        if ((next = part.match(RE_ANGLE_BRACKET_OPEN_TAG))) {
+        if ((next = RE_ANGLE_BRACKET_OPEN_TAG.exec(part))) {
           token = TokenType.OpeningAngleBracket
           state = State.AfterOpeningAngleBracket
-        } else if ((next = part.match(RE_CONTENT))) {
+        } else if ((next = RE_CONTENT.exec(part))) {
           token = TokenType.Content
           state = State.TopLevelContent
-        } else if ((next = part.match(RE_BLOCK_COMMENT_START))) {
+        } else if ((next = RE_BLOCK_COMMENT_START.exec(part))) {
           token = TokenType.CommentStart
           state = State.InsideComment
-        } else if ((next = part.match(RE_ANGLE_BRACKET_CLOSE))) {
+        } else if ((next = RE_ANGLE_BRACKET_CLOSE.exec(part))) {
           token = TokenType.Content
           state = State.TopLevelContent
-        } else if ((next = part.match(RE_ANGLE_BRACKET_OPEN))) {
+        } else if ((next = RE_ANGLE_BRACKET_OPEN.exec(part))) {
           token = TokenType.Text
           state = State.TopLevelContent
         } else {

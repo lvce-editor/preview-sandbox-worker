@@ -1,5 +1,7 @@
 import { mergeClassNames, type VirtualDomNode, VirtualDomElements } from '@lvce-editor/virtual-dom-worker'
 
+const noPreviewUriMessage = 'No URI has been specified'
+
 const emptyPreviewDom: readonly VirtualDomNode[] = [
   {
     childCount: 1,
@@ -11,7 +13,7 @@ const emptyPreviewDom: readonly VirtualDomNode[] = [
     type: VirtualDomElements.H1,
   },
   {
-    text: 'No URI has been specified',
+    text: noPreviewUriMessage,
     type: VirtualDomElements.Text,
   },
 ]

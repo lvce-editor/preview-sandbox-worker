@@ -19,7 +19,8 @@ export const loadContent = async (
   const { codeFrame, error, errorMessage } = await updateContent(uid, width, height, content, scripts)
   if (error) {
     const formattedCodeFrame = codeFrame ? `\n${codeFrame}` : ''
-    Logger.warn(`preview error: ${error}${formattedCodeFrame}`)
+    const description = error instanceof Error ? error.toString() : errorMessage
+    Logger.warn(`preview error: ${description}${formattedCodeFrame}`)
   }
   await ClearConsoleOnErrorResolved.handle(uid, error)
 

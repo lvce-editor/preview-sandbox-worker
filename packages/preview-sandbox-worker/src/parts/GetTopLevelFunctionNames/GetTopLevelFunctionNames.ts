@@ -78,7 +78,7 @@ export const getTopLevelFunctionNames = (script: string): readonly string[] => {
           i++
         }
         // Extract function name
-        const nameMatch = script.slice(i).match(/^([a-zA-Z_$][\w$]*)/)
+        const nameMatch = /^([a-zA-Z_$][\w$]*)/.exec(script.slice(i))
         if (nameMatch) {
           names.push(nameMatch[1])
         }

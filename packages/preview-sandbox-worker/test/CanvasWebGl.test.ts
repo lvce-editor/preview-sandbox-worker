@@ -1,5 +1,6 @@
 import { afterEach, expect, jest, test } from '@jest/globals'
 import { Window } from 'happy-dom-without-node'
+import type { SandboxCanvas } from '../test-fixtures/SandboxCanvas.ts'
 import * as CanvasState from '../src/parts/CanvasState/CanvasState.ts'
 import { exposeCanvasGlobals } from '../src/parts/ExposeCanvasGlobals/ExposeCanvasGlobals.ts'
 import { patchCanvasElement } from '../src/parts/PatchCanvasElements/PatchCanvasElements.ts'
@@ -10,13 +11,13 @@ afterEach(() => {
   if (originalConstructor) {
     Object.defineProperty(globalThis, 'CanvasRenderingContext2D', originalConstructor)
   } else {
-    delete (globalThis as any).CanvasRenderingContext2D
+    delete (globalThis as { CanvasRenderingContext2D?: unknown }).CanvasRenderingContext2D
   }
 })
 
 test('canvas initialization does not select 2d before a WebGL request and forwards context options', () => {
   const window = new Window()
-  const canvas = window.document.createElement('canvas') as any
+  const canvas = window.document.createElement('canvas') as SandboxCanvas
   window.document.body.append(canvas)
   const context = { getExtension: jest.fn(() => null) }
   const getContext = jest.fn((_type: string, _options?: unknown) => context)
@@ -35,7 +36,7 @@ test('canvas initialization does not select 2d before a WebGL request and forwar
 
 test('replacing canvas state releases WebGL contexts without acquiring a new context', () => {
   const window = new Window()
-  const canvas = window.document.createElement('canvas') as any
+  const canvas = window.document.createElement('canvas') as SandboxCanvas
   const loseContext = jest.fn()
   const getExtension = jest.fn((_name: string) => ({ loseContext }))
   const getContext = jest.fn((_type: string) => ({ getExtension }))
@@ -52,12 +53,14 @@ test('replacing canvas state releases WebGL contexts without acquiring a new con
 
 test('2d canvas remains usable and removing it does not try to acquire WebGL', () => {
   const window = new Window()
-  const canvas = window.document.createElement('canvas') as any
+  const canvas = window.document.createElement('canvas') as SandboxCanvas
   const context = { fillRect: jest.fn() }
   const getContext = jest.fn((_type: string, _options?: unknown) => context)
   const offscreenCanvas = { getContext, height: 300, width: 300 } as unknown as OffscreenCanvas
   patchCanvasElement(canvas, 1, { canvasId: 1, offscreenCanvas })
-  canvas.getContext('2d').fillRect(0, 0, 10, 10)
+  const canvasContext = canvas.getContext('2d')
+  expect(canvasContext).not.toBeNull()
+  canvasContext?.fillRect(0, 0, 10, 10)
   expect(context.fillRect).toHaveBeenCalledWith(0, 0, 10, 10)
   CanvasState.clear()
   expect(getContext).toHaveBeenCalledTimes(1)

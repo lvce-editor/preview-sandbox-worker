@@ -1,10 +1,10 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'preview.edge-preformatted-whitespace'
+export const name = 'preview-edge-preformatted-whitespace'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
   const filePath = `${tmpDir}/preview-edge-preformatted-whitespace.html`
   const html = '<!doctype html><html><body><pre id="sample">first\n  second\n\tthird</pre></body></html>'
   await FileSystem.writeFile(filePath, html)

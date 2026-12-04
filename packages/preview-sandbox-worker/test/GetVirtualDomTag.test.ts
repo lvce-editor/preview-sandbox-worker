@@ -160,28 +160,14 @@ test('getVirtualDomTag should return Time element for "time" tag', () => {
 })
 
 // Test default case
-test('getVirtualDomTag should return Div element for unknown tag', () => {
-  const result = getVirtualDomTag('unknown')
-  expect(result).toBe(VirtualDomElements.Div)
-})
-
-test('getVirtualDomTag should return Div element for empty string', () => {
-  const result = getVirtualDomTag('')
-  expect(result).toBe(VirtualDomElements.Div)
-})
-
-test('getVirtualDomTag should return Div element for invalid tag name', () => {
-  const result = getVirtualDomTag('invalid-tag')
-  expect(result).toBe(VirtualDomElements.Div)
-})
-
-test('getVirtualDomTag should return Div element for tag with uppercase', () => {
-  const result = getVirtualDomTag('DIV')
-  expect(result).toBe(VirtualDomElements.Div)
-})
-
-test('getVirtualDomTag should return Div element for tag with whitespace', () => {
-  const result = getVirtualDomTag('  div  ')
+test.each([
+  { name: 'getVirtualDomTag should return Div element for unknown tag', value: 'unknown' },
+  { name: 'getVirtualDomTag should return Div element for empty string', value: '' },
+  { name: 'getVirtualDomTag should return Div element for invalid tag name', value: 'invalid-tag' },
+  { name: 'getVirtualDomTag should return Div element for tag with uppercase', value: 'DIV' },
+  { name: 'getVirtualDomTag should return Div element for tag with whitespace', value: '  div  ' },
+] as const)('$name', ({ value }) => {
+  const result = getVirtualDomTag(value)
   expect(result).toBe(VirtualDomElements.Div)
 })
 

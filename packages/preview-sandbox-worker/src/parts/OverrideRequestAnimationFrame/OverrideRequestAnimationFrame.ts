@@ -1,9 +1,11 @@
+/* eslint-disable @typescript-eslint/prefer-readonly-parameter-types -- installs handlers on the sandbox window */
+import type { Window } from 'happy-dom-without-node'
 import * as CanvasState from '../CanvasState/CanvasState.ts'
 import * as Logger from '../Logger/Logger.ts'
 
 const FRAME_INTERVAL = 16
 
-export const overrideRequestAnimationFrame = (window: any, uid: number): void => {
+export const overrideRequestAnimationFrame = (window: Window, uid: number): void => {
   let nextId = 1
   const callbacks: Map<number, (timestamp: number) => void> = new Map()
 

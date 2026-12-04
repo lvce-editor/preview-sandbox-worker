@@ -3,13 +3,13 @@
 import { PreviewWorker } from '@lvce-editor/rpc-registry'
 import * as Logger from '../Logger/Logger.ts'
 
-const callBacks = Object.create(null)
+const callBacks: Record<number, ((result: OffscreenCanvasResultRaw) => void) | undefined> = Object.create(null)
 
 let id = 0
 
 type OffscreenCanvasResultRaw = [OffscreenCanvas, number, MessagePort?]
 
-const registerCallback = (): any => {
+const registerCallback = (): { readonly id: number; readonly promise: Promise<OffscreenCanvasResultRaw> } => {
   const nextId = id++
   const { promise, resolve } = Promise.withResolvers<OffscreenCanvasResultRaw>()
   callBacks[nextId] = resolve

@@ -1,8 +1,9 @@
+import type { KeyboardEvent } from 'happy-dom-without-node'
 import { expect, test } from '@jest/globals'
 import { Window } from 'happy-dom-without-node'
 import * as DispatchKeydownEvent from '../src/parts/DispatchKeydownEvent/DispatchKeydownEvent.ts'
 
-const createWindow = (): any => {
+const createWindow = (): Window => {
   return new Window({ url: 'https://localhost:3000' })
 }
 
@@ -12,12 +13,12 @@ test('dispatchKeydownEvent normalizes numeric space codes for window listeners',
   let started = false
   let jumps = 0
 
-  window.addEventListener('keydown', (event: any) => {
+  window.addEventListener('keydown', (event: unknown) => {
     if (!started) {
       started = true
       return
     }
-    if (event.code === 'Space') {
+    if ((event as KeyboardEvent).code === 'Space') {
       jumps++
     }
   })
@@ -32,47 +33,47 @@ test('dispatchKeydownEvent normalizes numeric space codes for window listeners',
 test('dispatchKeydownEvent keeps legacy numeric fields for compatibility', () => {
   const window = createWindow()
   const { document } = window
-  let receivedEvent: any
+  const received: { event?: unknown } = {}
 
-  window.addEventListener('keydown', (event: any) => {
-    receivedEvent = event
+  window.addEventListener('keydown', (event: unknown) => {
+    received.event = event
   })
 
   DispatchKeydownEvent.dispatchKeydownEvent(document, window, ' ', 32)
 
-  expect(receivedEvent.key).toBe(' ')
-  expect(receivedEvent.code).toBe('Space')
-  expect(receivedEvent.keyCode).toBe(32)
-  expect(receivedEvent.which).toBe(32)
+  expect(received.event).toMatchObject({ key: ' ' })
+  expect(received.event).toMatchObject({ code: 'Space' })
+  expect(received.event).toMatchObject({ keyCode: 32 })
+  expect(received.event).toMatchObject({ which: 32 })
 })
 
 test('dispatchKeydownEvent ignores placeholder code strings', () => {
   const window = createWindow()
   const { document } = window
-  let receivedEvent: any
+  const received: { event?: unknown } = {}
 
-  window.addEventListener('keydown', (event: any) => {
-    receivedEvent = event
+  window.addEventListener('keydown', (event: unknown) => {
+    received.event = event
   })
 
   DispatchKeydownEvent.dispatchKeydownEvent(document, window, ' ', 'event.code')
 
-  expect(receivedEvent.key).toBe(' ')
-  expect(receivedEvent.code).toBe('Space')
+  expect(received.event).toMatchObject({ key: ' ' })
+  expect(received.event).toMatchObject({ code: 'Space' })
 })
 
 test('dispatchKeydownEvent derives code when it is missing', () => {
   const window = createWindow()
   const { document } = window
-  let receivedEvent: any
+  const received: { event?: unknown } = {}
 
-  window.addEventListener('keydown', (event: any) => {
-    receivedEvent = event
+  window.addEventListener('keydown', (event: unknown) => {
+    received.event = event
   })
 
   DispatchKeydownEvent.dispatchKeydownEvent(document, window, 'a', '')
 
-  expect(receivedEvent.key).toBe('a')
-  expect(receivedEvent.code).toBe('KeyA')
-  expect(receivedEvent.keyCode).toBe(65)
+  expect(received.event).toMatchObject({ key: 'a' })
+  expect(received.event).toMatchObject({ code: 'KeyA' })
+  expect(received.event).toMatchObject({ keyCode: 65 })
 })

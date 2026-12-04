@@ -1,11 +1,9 @@
+/* eslint-disable @typescript-eslint/prefer-readonly-parameter-types -- dispatches events on live DOM objects */
+import type { Element, Window } from 'happy-dom-without-node'
 import * as DispatchEvent from '../DispatchEvent/DispatchEvent.ts'
 
-const getPointerEventConstructor = (window: any): any => {
-  return window.PointerEvent || window.MouseEvent
-}
-
-export const dispatchPointeroverEvent = (element: any, window: any, clientX: number = 0, clientY: number = 0): void => {
-  const PointerEventConstructor = getPointerEventConstructor(window)
+export const dispatchPointeroverEvent = (element: Element, window: Window, clientX: number = 0, clientY: number = 0): void => {
+  const PointerEventConstructor = window.PointerEvent || window.MouseEvent
   const pointeroverEvent = new PointerEventConstructor('pointerover', {
     bubbles: true,
     clientX,

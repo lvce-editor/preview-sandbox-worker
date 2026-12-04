@@ -15,20 +15,19 @@ test('parseHtml should capture multiple scripts', () => {
   expect(result.dom).toEqual([])
 })
 
-test('parseHtml should not capture empty script content', () => {
-  const result = parseHtml('<script></script>')
-  expect(result.scripts).toEqual([])
-})
-
-test('parseHtml should not capture whitespace-only script content', () => {
-  const result = parseHtml('<script>   </script>')
-  expect(result.scripts).toEqual([])
-})
-
-test('parseHtml should exclude script tags from DOM', () => {
-  const result = parseHtml('<div>hello</div><script>var x = 1;</script>')
-  expect(result.dom).toEqual([{ childCount: 1, type: VirtualDomElements.Div }, text('hello')])
-  expect(result.scripts).toEqual(['var x = 1;'])
+test.each([
+  { dom: [], html: '<script></script>', name: 'ignore empty scripts', scripts: [] },
+  { dom: [], html: '<script>   </script>', name: 'ignore whitespace-only scripts', scripts: [] },
+  {
+    dom: [{ childCount: 1, type: VirtualDomElements.Div }, text('hello')],
+    html: '<div>hello</div><script>var x = 1;</script>',
+    name: 'exclude scripts from rendered DOM',
+    scripts: ['var x = 1;'],
+  },
+] as const)('parseHtml should $name', ({ dom, html, scripts }) => {
+  const result = parseHtml(html)
+  expect(result.scripts).toEqual(scripts)
+  expect(result.dom).toEqual(dom)
 })
 
 test('parseHtml should capture script and css separately', () => {
@@ -39,24 +38,19 @@ test('parseHtml should capture script and css separately', () => {
   expect(result.dom).toEqual([{ childCount: 1, type: VirtualDomElements.Div }, text('hello')])
 })
 
-test('parseHtml should capture script with less-than operator', () => {
-  const result = parseHtml('<script>if (a < b) { alert(a) }</script>')
-  expect(result.scripts).toEqual(['if (a < b) { alert(a) }'])
-})
-
-test('parseHtml should capture script with multiple operators', () => {
-  const js = 'for (let i = 0; i < 10; i++) { if (i < 5) { console.log(i) } }'
-  const result = parseHtml(`<script>${js}</script>`)
-  expect(result.scripts).toEqual([js])
-})
-
-test('parseHtml should capture multiline script', () => {
-  const js = `function greet(name) {
+test.each([
+  { js: 'if (a < b) { alert(a) }', name: 'less-than operator' },
+  { js: 'for (let i = 0; i < 10; i++) { if (i < 5) { console.log(i) } }', name: 'multiple operators' },
+  {
+    js: `function greet(name) {
   if (name.length < 1) {
     return "Anonymous";
   }
   return "Hello, " + name;
-}`
+}`,
+    name: 'multiline script',
+  },
+] as const)('parseHtml should capture script with $name', ({ js }) => {
   const result = parseHtml(`<script>${js}</script>`)
   expect(result.scripts).toEqual([js])
 })
