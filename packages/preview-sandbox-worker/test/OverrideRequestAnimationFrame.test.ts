@@ -5,6 +5,7 @@ import * as OverrideRequestAnimationFrame from '../src/parts/OverrideRequestAnim
 
 afterEach(() => {
   CanvasState.clear()
+  jest.useRealTimers()
   jest.restoreAllMocks()
 })
 
@@ -34,41 +35,41 @@ test('requestAnimationFrame should return an incrementing id', () => {
 })
 
 test('requestAnimationFrame callback should be called with a timestamp', async () => {
+  jest.useFakeTimers()
   const window = new Window({ url: 'https://localhost:3000' })
   CanvasState.set(1, { animationFrameHandles: [], instances: [] })
   OverrideRequestAnimationFrame.overrideRequestAnimationFrame(window, 1)
   const callback = jest.fn()
   window.requestAnimationFrame(callback)
-  await new Promise((resolve) => {
-    setTimeout(resolve, 50)
-  })
+  await jest.advanceTimersByTimeAsync(50)
   expect(callback).toHaveBeenCalledTimes(1)
   expect(typeof callback.mock.calls[0][0]).toBe('number')
 })
 
 test('cancelAnimationFrame should prevent callback from firing', async () => {
+  jest.useFakeTimers()
   const window = new Window({ url: 'https://localhost:3000' })
   CanvasState.set(1, { animationFrameHandles: [], instances: [] })
   OverrideRequestAnimationFrame.overrideRequestAnimationFrame(window, 1)
   const callback = jest.fn()
   const id = window.requestAnimationFrame(callback)
   window.cancelAnimationFrame(id)
-  await new Promise((resolve) => {
-    setTimeout(resolve, 50)
-  })
+  await jest.advanceTimersByTimeAsync(50)
   expect(callback).not.toHaveBeenCalled()
 })
 
 test('completed animation frames do not accumulate handles', async () => {
+  jest.useFakeTimers()
   const window = new Window({ url: 'https://localhost:3000' })
   CanvasState.set(1, { animationFrameHandles: [], instances: [] })
   OverrideRequestAnimationFrame.overrideRequestAnimationFrame(window, 1)
   window.requestAnimationFrame(() => {})
-  await new Promise((resolve) => setTimeout(resolve, 50))
+  await jest.advanceTimersByTimeAsync(50)
   expect(CanvasState.get(1)?.animationFrameHandles).toEqual([])
 })
 
 test('replacing canvas state stops an old animation loop', async () => {
+  jest.useFakeTimers()
   const window = new Window({ url: 'https://localhost:3000' })
   CanvasState.set(1, { animationFrameHandles: [], instances: [] })
   OverrideRequestAnimationFrame.overrideRequestAnimationFrame(window, 1)
@@ -76,6 +77,6 @@ test('replacing canvas state stops an old animation loop', async () => {
   window.requestAnimationFrame(callback)
   CanvasState.remove(1)
   CanvasState.set(1, { animationFrameHandles: [], instances: [] })
-  await new Promise((resolve) => setTimeout(resolve, 50))
+  await jest.advanceTimersByTimeAsync(50)
   expect(callback).not.toHaveBeenCalled()
 })

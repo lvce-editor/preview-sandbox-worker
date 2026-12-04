@@ -26,60 +26,54 @@ const setupHappyDomWithObserver = (html: string): { readonly document: Document;
   return { document, window }
 }
 
-const waitForMutationObserver = (): Promise<void> => {
-  return new Promise((resolve) => {
-    setTimeout(resolve, 50)
-  })
-}
-
 test('observe should detect childList mutations and trigger preview update', async () => {
   using mockRpc = PreviewWorker.registerMockRpc({ 'Preview.handleMutation': () => {} })
-  const { document } = setupHappyDomWithObserver('<body><div id="container"></div></body>')
+  const { document, window } = setupHappyDomWithObserver('<body><div id="container"></div></body>')
 
   const container = getElement(document, '#container')
   const span = document.createElement('span')
   span.textContent = 'dynamic content'
   container.append(span)
 
-  await waitForMutationObserver()
+  await window.happyDOM.waitUntilComplete()
 
   expect(mockRpc.invocations).toEqual([['Preview.handleMutation', 1]])
 })
 
 test('observe should detect attribute mutations and trigger preview update', async () => {
   using mockRpc = PreviewWorker.registerMockRpc({ 'Preview.handleMutation': () => {} })
-  const { document } = setupHappyDomWithObserver('<body><div id="target"></div></body>')
+  const { document, window } = setupHappyDomWithObserver('<body><div id="target"></div></body>')
 
   const target = getElement(document, '#target')
   target.setAttribute('class', 'highlighted')
 
-  await waitForMutationObserver()
+  await window.happyDOM.waitUntilComplete()
 
   expect(mockRpc.invocations).toEqual([['Preview.handleMutation', 1]])
 })
 
 test('observe should detect characterData mutations and trigger preview update', async () => {
   using mockRpc = PreviewWorker.registerMockRpc({ 'Preview.handleMutation': () => {} })
-  const { document } = setupHappyDomWithObserver('<body><div id="text">original</div></body>')
+  const { document, window } = setupHappyDomWithObserver('<body><div id="text">original</div></body>')
 
   const textDiv = getElement(document, '#text')
   textDiv.textContent = 'changed'
 
-  await waitForMutationObserver()
+  await window.happyDOM.waitUntilComplete()
 
   expect(mockRpc.invocations).toEqual([['Preview.handleMutation', 1]])
 })
 
 test('observe should update HappyDomState with newly added elements', async () => {
   using mockRpc = PreviewWorker.registerMockRpc({ 'Preview.handleMutation': () => {} })
-  const { document } = setupHappyDomWithObserver('<body><div id="container"></div></body>')
+  const { document, window } = setupHappyDomWithObserver('<body><div id="container"></div></body>')
 
   const container = getElement(document, '#container')
   const p = document.createElement('p')
   p.textContent = 'new paragraph'
   container.append(p)
 
-  await waitForMutationObserver()
+  await window.happyDOM.waitUntilComplete()
 
   const elementMapValues = Object.values(HappyDomState.get(1)!.elementMap)
   expect(elementMapValues).toContain(p)
@@ -88,7 +82,7 @@ test('observe should update HappyDomState with newly added elements', async () =
 
 test('observe should update HappyDomState elementMap', async () => {
   using mockRpc = PreviewWorker.registerMockRpc({ 'Preview.handleMutation': () => {} })
-  const { document } = setupHappyDomWithObserver('<body><div id="container"></div></body>')
+  const { document, window } = setupHappyDomWithObserver('<body><div id="container"></div></body>')
 
   const elementMapBefore = HappyDomState.get(1)!.elementMap
 
@@ -96,7 +90,7 @@ test('observe should update HappyDomState elementMap', async () => {
   const span = document.createElement('span')
   container.append(span)
 
-  await waitForMutationObserver()
+  await window.happyDOM.waitUntilComplete()
 
   const elementMapAfter = HappyDomState.get(1)!.elementMap
   expect(elementMapAfter).not.toBe(elementMapBefore)
@@ -106,21 +100,21 @@ test('observe should update HappyDomState elementMap', async () => {
 test('observe should detect mutations from setTimeout in user scripts', async () => {
   using mockRpc = PreviewWorker.registerMockRpc({ 'Preview.handleMutation': () => {} })
   const { document, window } = setupHappyDomWithObserver('<body><div id="container">initial</div></body>')
+  // This integration case exercises a timer created inside the sandbox.
+  // eslint-disable-next-line unit-test/no-real-timers
   window.setTimeout(() => {
     const element = getElement(document, '#container')
     element.textContent = 'updated after timeout'
   }, 10)
 
-  await new Promise((resolve) => {
-    setTimeout(resolve, 100)
-  })
+  await window.happyDOM.waitUntilComplete()
 
   expect(mockRpc.invocations).toEqual([['Preview.handleMutation', 1]])
 })
 
 test('disconnect should stop observing mutations', async () => {
   using mockRpc = PreviewWorker.registerMockRpc({ 'Preview.handleMutation': () => {} })
-  const { document } = setupHappyDomWithObserver('<body><div id="container"></div></body>')
+  const { document, window } = setupHappyDomWithObserver('<body><div id="container"></div></body>')
 
   ObserveDom.disconnect(1)
 
@@ -128,7 +122,7 @@ test('disconnect should stop observing mutations', async () => {
   const span = document.createElement('span')
   container.append(span)
 
-  await waitForMutationObserver()
+  await window.happyDOM.waitUntilComplete()
 
   expect(mockRpc.invocations).toEqual([])
 })
@@ -144,7 +138,7 @@ test('observe should replace existing observer for same uid', async () => {
   const span = document.createElement('span')
   container.append(span)
 
-  await waitForMutationObserver()
+  await window.happyDOM.waitUntilComplete()
 
   // Should still work, not fire twice
   expect(mockRpc.invocations).toEqual([['Preview.handleMutation', 1]])
@@ -152,7 +146,7 @@ test('observe should replace existing observer for same uid', async () => {
 
 test('observe should not throw when HappyDomState is missing during mutation', async () => {
   using mockRpc = PreviewWorker.registerMockRpc({ 'Preview.handleMutation': () => {} })
-  const { document } = setupHappyDomWithObserver('<body><div id="container"></div></body>')
+  const { document, window } = setupHappyDomWithObserver('<body><div id="container"></div></body>')
 
   // Remove the happy dom state
   HappyDomState.remove(1)
@@ -161,7 +155,7 @@ test('observe should not throw when HappyDomState is missing during mutation', a
   const span = document.createElement('span')
   container.append(span)
 
-  await waitForMutationObserver()
+  await window.happyDOM.waitUntilComplete()
 
   // Should not call rerender since there's no happy dom state
   expect(mockRpc.invocations).toEqual([])

@@ -141,9 +141,7 @@ test('executeScripts should capture asynchronous animation frame errors', async 
   const { document, window } = ExecuteScripts.createWindowAndExecuteScripts('<html></html>', [])
 
   executeScripts(window, document, ['requestAnimationFrame(() => addPipe())'], 0, 0, 1, 43)
-  await new Promise((resolve) => {
-    setTimeout(resolve, 50)
-  })
+  await window.happyDOM.waitUntilComplete()
 
   expect(RuntimeDiagnostics.getRuntimeDiagnostics(43)).toMatchObject({
     entries: [
