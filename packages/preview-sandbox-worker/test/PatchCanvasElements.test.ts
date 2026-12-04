@@ -191,7 +191,8 @@ test.skip('patchCanvasElements should allow width/height property changes', asyn
 })
 
 test.skip('patchCanvasElements callback should be called on dimension changes', async () => {
-  const { document } = new Window({ url: 'https://localhost:3000' })
+  const window = new Window({ url: 'https://localhost:3000' })
+  const { document } = window
   document.documentElement.innerHTML = '<body><canvas width="100" height="100"></canvas></body>'
   const mockOffscreenCanvas = new MockOffscreenCanvas(100, 100)
   const changes: Array<{ width: number; height: number }> = []
@@ -218,13 +219,13 @@ test.skip('patchCanvasElements callback should be called on dimension changes', 
   canvas.width = 200
 
   // Wait for the async callback to complete
-  await new Promise((resolve) => setTimeout(resolve, 50))
+  await window.happyDOM.waitUntilComplete()
 
   // Change height
   canvas.height = 150
 
   // Give async operations time to complete
-  await new Promise((resolve) => setTimeout(resolve, 100))
+  await window.happyDOM.waitUntilComplete()
 
   // Callback should have been called at least once
   expect(changes.length).toBeGreaterThan(0)
@@ -250,7 +251,8 @@ test.skip('patchCanvasElements should set data-id attribute on canvas elements',
 })
 
 test.skip('patchCanvasElements callback should include cssRule parameter on dimension changes', async () => {
-  const { document } = new Window({ url: 'https://localhost:3000' })
+  const window = new Window({ url: 'https://localhost:3000' })
+  const { document } = window
   document.documentElement.innerHTML = '<body><canvas width="100" height="100"></canvas></body>'
   const mockOffscreenCanvas = new MockOffscreenCanvas(100, 100)
   const changes: Array<{ width: number; height: number; cssRule?: string }> = []
@@ -278,7 +280,7 @@ test.skip('patchCanvasElements callback should include cssRule parameter on dime
   canvas.width = 200
 
   // Wait for the async callback to complete
-  await new Promise((resolve) => setTimeout(resolve, 50))
+  await window.happyDOM.waitUntilComplete()
 
   // The callback should have been called with a CSS rule
   const lastChange = changes.at(-1)
