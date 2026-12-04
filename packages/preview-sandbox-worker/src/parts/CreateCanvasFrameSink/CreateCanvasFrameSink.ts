@@ -3,7 +3,7 @@ import * as Logger from '../Logger/Logger.ts'
 
 interface FrameSink {
   readonly dispose: () => void
-  readonly observeContext: (context: any, contextType: string) => void
+  readonly observeContext: (context: object | null, contextType: string) => void
 }
 
 const paintMethods = [
@@ -36,7 +36,7 @@ export const createCanvasFrameSink = (canvas: OffscreenCanvas, port: MessagePort
   let copying = false
   let dirty = false
   let webgl = false
-  let glContext: any
+  let glContext: { isContextLost?: () => boolean } | undefined
   let pending: ImageBitmap | undefined
   const observed = new WeakSet<object>()
 
@@ -79,10 +79,12 @@ export const createCanvasFrameSink = (canvas: OffscreenCanvas, port: MessagePort
         })
         .finally(() => {
           copying = false
-          if (dirty) {
-            dirty = false
-            schedule()
+          if (!dirty) {
+            return
           }
+
+          dirty = false
+          schedule()
         })
     })
   }
@@ -90,11 +92,12 @@ export const createCanvasFrameSink = (canvas: OffscreenCanvas, port: MessagePort
   port.onmessage = (event): void => {
     if (disposed || event.data?.type !== 'presented') return
     inFlight = false
-    if (pending) {
-      const bitmap = pending
-      pending = undefined
-      send(bitmap)
+    if (!pending) {
+      return
     }
+    const bitmap = pending
+    pending = undefined
+    send(bitmap)
   }
   return {
     dispose: (): void => {
@@ -106,16 +109,18 @@ export const createCanvasFrameSink = (canvas: OffscreenCanvas, port: MessagePort
       port.onmessage = null
       port.close()
     },
-    observeContext: (context: any, contextType: string): void => {
+    observeContext: (context: object | null, contextType: string): void => {
       if (!context || observed.has(context)) return
       observed.add(context)
       webgl = contextType === 'webgl' || contextType === 'webgl2'
       if (webgl) glContext = context
+      const methods = context as Record<string, unknown>
       for (const name of paintMethods) {
-        if (typeof context[name] !== 'function') continue
-        const paint = context[name].bind(context)
-        context[name] = (...args: readonly any[]): any => {
-          const result = paint(...args)
+        const paint = methods[name]
+        if (typeof paint !== 'function') continue
+        const invoke = paint as (...args: readonly unknown[]) => unknown
+        methods[name] = (...args: readonly unknown[]): unknown => {
+          const result = Reflect.apply(invoke, context, args)
           schedule()
           return result
         }

@@ -21,7 +21,6 @@ test('setItem - overwrites existing value', () => {
 
 test('setItem - converts value to string', () => {
   const storage = createLocalStorage()
-  // @ts-ignore
   storage.setItem('num', 42)
   expect(storage.getItem('num')).toBe('42')
 })
@@ -215,21 +214,18 @@ test('key - after removing first item', () => {
 
 test('setItem - boolean value is converted to string', () => {
   const storage = createLocalStorage()
-  // @ts-ignore
   storage.setItem('bool', true)
   expect(storage.getItem('bool')).toBe('true')
 })
 
 test('setItem - null value is converted to string', () => {
   const storage = createLocalStorage()
-  // @ts-ignore
   storage.setItem('null', null)
   expect(storage.getItem('null')).toBe('null')
 })
 
 test('setItem - undefined value is converted to string', () => {
   const storage = createLocalStorage()
-  // @ts-ignore
   storage.setItem('undef', undefined)
   expect(storage.getItem('undef')).toBe('undefined')
 })

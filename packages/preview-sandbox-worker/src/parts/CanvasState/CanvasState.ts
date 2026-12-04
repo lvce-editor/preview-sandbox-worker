@@ -1,8 +1,9 @@
+import type { Element } from 'happy-dom-without-node'
 /* eslint-disable @typescript-eslint/prefer-readonly-parameter-types */
 export interface CanvasInstance {
   readonly dataId: string
   readonly dispose?: () => void
-  readonly element: any
+  readonly element: Element
   readonly offscreenCanvas: OffscreenCanvas
 }
 
@@ -61,10 +62,11 @@ export const addAnimationFrameHandle = (uid: number, handle: number): void => {
 
 export const removeAnimationFrameHandle = (uid: number, handle: number): void => {
   const entry = states.get(uid)
-  if (entry) {
-    const index = entry.animationFrameHandles.indexOf(handle)
-    if (index !== -1) {
-      entry.animationFrameHandles.splice(index, 1)
-    }
+  if (!entry) {
+    return
+  }
+  const index = entry.animationFrameHandles.indexOf(handle)
+  if (index !== -1) {
+    entry.animationFrameHandles.splice(index, 1)
   }
 }

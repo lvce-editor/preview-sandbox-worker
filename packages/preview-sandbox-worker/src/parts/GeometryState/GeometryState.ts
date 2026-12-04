@@ -57,10 +57,7 @@ export const getRect = (uid: number, hdId: string): GeometryRect | undefined => 
     return undefined
   }
   const offset = getOffset(hdId)
-  if (offset === -1 || offset + ENTRY_SIZE > view.length) {
-    return undefined
-  }
-  if (view[offset + OFFSET_EXISTS] !== 1) {
+  if (offset === -1 || offset + ENTRY_SIZE > view.length || view[offset + OFFSET_EXISTS] !== 1) {
     return undefined
   }
   return {

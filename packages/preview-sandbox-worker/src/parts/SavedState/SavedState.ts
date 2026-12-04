@@ -1,3 +1,3 @@
 export interface SavedState {
-  readonly x: any
+  readonly x: unknown
 }

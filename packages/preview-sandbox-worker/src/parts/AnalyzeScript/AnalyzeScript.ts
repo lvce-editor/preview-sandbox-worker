@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/prefer-readonly-parameter-types -- AST nodes are the parser's recursive types and are only read here */
+import type { Node } from '@babel/types'
 import { parse } from '@babel/parser'
 import { cacheScriptAnalysis } from '../CacheScriptAnalysis/CacheScriptAnalysis.ts'
 
@@ -6,11 +8,11 @@ interface ScriptAnalysis {
   readonly topLevelVariableNames: readonly string[]
 }
 
-const isCanvasLiteral = (node: any): boolean => {
+const isCanvasLiteral = (node: Node | null | undefined): boolean => {
   return node?.type === 'StringLiteral' && node.value.toLowerCase() === 'canvas'
 }
 
-const isDocumentMethod = (node: any, methodName: string): boolean => {
+const isDocumentMethod = (node: Node | null | undefined, methodName: string): boolean => {
   if (node?.type !== 'MemberExpression' || node.computed) {
     return false
   }
@@ -19,7 +21,7 @@ const isDocumentMethod = (node: any, methodName: string): boolean => {
   )
 }
 
-const isCanvasCreation = (node: any): boolean => {
+const isCanvasCreation = (node: Node | null | undefined): boolean => {
   if (node?.type !== 'CallExpression') {
     return false
   }
@@ -32,7 +34,7 @@ const isCanvasCreation = (node: any): boolean => {
   return false
 }
 
-const visit = (value: any): number => {
+const visit = (value: unknown): number => {
   if (!value || typeof value !== 'object') {
     return 0
   }
@@ -44,15 +46,15 @@ const visit = (value: any): number => {
     return count
   }
   // Parser locations and extra metadata are not syntax nodes.
-  if (typeof value.type !== 'string') return 0
-  let count = isCanvasCreation(value) ? 1 : 0
+  if (!('type' in value) || typeof value.type !== 'string') return 0
+  let count = isCanvasCreation(value as Node) ? 1 : 0
   for (const child of Object.values(value)) {
     count += visit(child)
   }
   return count
 }
 
-const getPatternNames = (pattern: any): readonly string[] => {
+const getPatternNames = (pattern: Node): readonly string[] => {
   if (pattern.type === 'Identifier') {
     return [pattern.name]
   }
@@ -63,7 +65,7 @@ const getPatternNames = (pattern: any): readonly string[] => {
     return getPatternNames(pattern.left)
   }
   if (pattern.type === 'ArrayPattern') {
-    return pattern.elements.flatMap((element: any) => {
+    return pattern.elements.flatMap((element) => {
       if (!element) {
         return []
       }
@@ -71,7 +73,7 @@ const getPatternNames = (pattern: any): readonly string[] => {
     })
   }
   if (pattern.type === 'ObjectPattern') {
-    return pattern.properties.flatMap((property: any) => {
+    return pattern.properties.flatMap((property) => {
       if (property.type === 'RestElement') {
         return getPatternNames(property.argument)
       }

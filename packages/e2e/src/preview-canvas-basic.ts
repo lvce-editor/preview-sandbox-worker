@@ -1,11 +1,11 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'preview.canvas-basic'
+export const name = 'preview-canvas-basic'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   // Create a temporary HTML file with canvas element
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
   const filePath = `${tmpDir}/preview-test-canvas.html`
   const html = `<!DOCTYPE html>
 <html>

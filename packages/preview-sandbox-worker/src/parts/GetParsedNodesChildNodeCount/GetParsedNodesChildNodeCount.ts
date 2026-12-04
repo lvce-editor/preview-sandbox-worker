@@ -4,7 +4,7 @@ import * as Assert from '../Assert/Assert.ts'
 export const getParsedNodesChildNodeCount = (parsedDom: readonly VirtualDomNode[]): number => {
   Assert.array(parsedDom)
 
-  const rootCountFromParse = (parsedDom as any).rootChildCount
+  const rootCountFromParse = (parsedDom as typeof parsedDom & { readonly rootChildCount?: number }).rootChildCount
   if (typeof rootCountFromParse === 'number') {
     return rootCountFromParse
   }

@@ -1,10 +1,10 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'preview.edge-mixed-content'
+export const name = 'preview-edge-mixed-content'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
   const filePath = `${tmpDir}/preview-edge-mixed-content.html`
   const html = '<!doctype html><html><body><p id="sentence">before <span>inside</span> after <code>end</code></p></body></html>'
   await FileSystem.writeFile(filePath, html)

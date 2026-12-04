@@ -1,10 +1,10 @@
 import { expect, test } from '@jest/globals'
 import { VirtualDomElements, text } from '@lvce-editor/virtual-dom-worker'
-import { Window } from 'happy-dom-without-node'
+import { Window, type Document } from 'happy-dom-without-node'
 import * as SerializeHappyDom from '../src/parts/SerializeHappyDom/SerializeHappyDom.ts'
 
 // Helper to create a happy-dom document from HTML
-const createDocument = (html: string): any => {
+const createDocument = (html: string): Document => {
   const window = new Window({ url: 'https://localhost:3000' })
   window.document.documentElement.innerHTML = html
   return window.document
@@ -228,7 +228,7 @@ test('serialize should set rootChildCount on dom array', () => {
   const doc = createDocument('<body><div>a</div><div>b</div><div>c</div></body>')
   const result = SerializeHappyDom.serialize(doc)
   // Verify that we have the body wrapper and 3 child elements
-  const divs = result.dom.filter((n) => (n as any).type === VirtualDomElements.Div)
+  const divs = result.dom.filter((n) => n.type === VirtualDomElements.Div)
   expect(divs.length).toBe(4)
 })
 

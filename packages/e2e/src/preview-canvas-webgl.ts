@@ -1,10 +1,10 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'preview.canvas-webgl'
+export const name = 'preview-canvas-webgl'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Preview, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Preview }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
   const filePath = `${tmpDir}/preview-webgl.html`
   await FileSystem.writeFile(
     filePath,

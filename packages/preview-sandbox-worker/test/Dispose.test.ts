@@ -1,5 +1,6 @@
 import { afterEach, expect, jest, test } from '@jest/globals'
 import { Window } from 'happy-dom-without-node'
+import type { SandboxCanvas } from '../test-fixtures/SandboxCanvas.ts'
 import * as CanvasState from '../src/parts/CanvasState/CanvasState.ts'
 import { dispose } from '../src/parts/Dispose/Dispose.ts'
 import * as HappyDomState from '../src/parts/HappyDomState/HappyDomState.ts'
@@ -18,7 +19,7 @@ test('closing one preview releases its context and animation without stopping ot
   const loseContext = jest.fn()
   for (const uid of [1, 2]) {
     const window = new Window()
-    const canvas = window.document.createElement('canvas') as any
+    const canvas = window.document.createElement('canvas') as SandboxCanvas
     const offscreenCanvas = {
       getContext: (): unknown => ({
         getExtension: (): unknown => ({

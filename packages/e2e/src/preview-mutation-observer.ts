@@ -1,13 +1,14 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'preview.mutation-observer'
+export const name = 'preview-mutation-observer'
 
+// Requires the integrated preview view and its editable sandbox document.
 export const skip = 1
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Preview, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Preview }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
   const filePath = `${tmpDir}/preview-test-mutation-${Date.now()}.html`
   const html = `<!DOCTYPE html>
 <html>

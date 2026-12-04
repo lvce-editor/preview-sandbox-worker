@@ -9,7 +9,6 @@ export const flushCanvasFrame = (uid: number): void => {
   for (const instance of canvasStateEntry.instances) {
     try {
       const bitmap = instance.offscreenCanvas.transferToImageBitmap()
-      // @ts-ignore
       void RendererWorker.invoke('Preview.drawCanvas', uid, instance.dataId, bitmap)
     } catch {
       // transferToImageBitmap can fail if canvas is zero-sized

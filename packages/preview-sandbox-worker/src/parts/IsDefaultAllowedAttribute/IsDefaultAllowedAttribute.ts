@@ -127,21 +127,11 @@ const svgAllowedAttributes = new Set([
 ])
 
 export const isDefaultAllowedAttribute = (attributeName: string, defaultAllowedAttributes: readonly string[]): boolean => {
-  // Allow data-* attributes
-  if (attributeName.startsWith('data-')) {
-    return true
-  }
-  // Allow aria-* attributes
-  if (attributeName.startsWith('aria-')) {
-    return true
-  }
-  // Check if it's a common HTML attribute
-  if (commonAllowedAttributes.has(attributeName)) {
-    return true
-  }
-  if (svgAllowedAttributes.has(attributeName)) {
-    return true
-  }
-  // Check if in default list
-  return defaultAllowedAttributes.includes(attributeName)
+  return (
+    attributeName.startsWith('data-') ||
+    attributeName.startsWith('aria-') ||
+    commonAllowedAttributes.has(attributeName) ||
+    svgAllowedAttributes.has(attributeName) ||
+    defaultAllowedAttributes.includes(attributeName)
+  )
 }

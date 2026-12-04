@@ -1,10 +1,10 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'preview.edge-ordered-list'
+export const name = 'preview-edge-ordered-list'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
   const filePath = `${tmpDir}/preview-edge-ordered-list.html`
   const html = '<!doctype html><html><body><ol id="countdown" start="3" reversed><li>three</li><li value="1">one</li></ol></body></html>'
   await FileSystem.writeFile(filePath, html)

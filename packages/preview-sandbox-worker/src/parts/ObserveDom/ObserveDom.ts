@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/prefer-readonly-parameter-types */
 /* eslint-disable @typescript-eslint/no-floating-promises */
-import type { Document, MutationObserver, Window } from 'happy-dom-without-node'
+import type { Document, MutationObserver, MutationRecord, Window } from 'happy-dom-without-node'
 import { PreviewWorker } from '@lvce-editor/rpc-registry'
 import * as GetParsedNodesChildNodeCount from '../GetParsedNodesChildNodeCount/GetParsedNodesChildNodeCount.ts'
 import * as HappyDomState from '../HappyDomState/HappyDomState.ts'
@@ -8,7 +8,7 @@ import * as SerializeHappyDom from '../SerializeHappyDom/SerializeHappyDom.ts'
 
 const observers: Map<number, MutationObserver> = new Map()
 
-const isInternalMutation = (records: readonly any[]): boolean => {
+const isInternalMutation = (records: readonly MutationRecord[]): boolean => {
   return records.length > 0 && records.every((record) => record.type === 'attributes' && record.attributeName === 'data-id')
 }
 
@@ -62,8 +62,10 @@ export const observe = (uid: number, document: Document, window: Window): void =
 
 export const disconnect = (uid: number): void => {
   const observer = observers.get(uid)
-  if (observer) {
-    observer.disconnect()
-    observers.delete(uid)
+  if (!observer) {
+    return
   }
+
+  observer.disconnect()
+  observers.delete(uid)
 }

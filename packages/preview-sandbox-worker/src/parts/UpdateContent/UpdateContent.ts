@@ -17,8 +17,8 @@ export const updateContent = async (
   scripts: readonly string[],
 ): Promise<{
   errorMessage: string
-  codeFrame: any
-  error: any
+  codeFrame: string
+  error: unknown
 }> => {
   RuntimeDiagnostics.clear(uid)
   try {

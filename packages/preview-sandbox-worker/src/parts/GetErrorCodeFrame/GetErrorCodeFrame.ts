@@ -1,14 +1,14 @@
 import { extractLineColumnFromStack } from '../ExtractLineColumnFromStack/ExtractLineColumnFromStack.ts'
 
 /**
- * Generates a code frame showing the error location with context
- * @param scriptContent The original script content
- * @param error The error object
- * @param contextLines Number of lines to show before/after the error (default: 2)
- * @returns Formatted code frame string or empty string if line info cannot be extracted
- */
-export const getErrorCodeFrame = (scriptContent: string, error: any, contextLines: number = 2): string => {
-  if (!error || !error.stack) {
+Generates a code frame showing the error location with context
+@param scriptContent The original script content
+@param error The error object
+@param contextLines Number of lines to show before/after the error (default: 2)
+@returns Formatted code frame string or empty string if line info cannot be extracted
+*/
+export const getErrorCodeFrame = (scriptContent: string, error: unknown, contextLines: number = 2): string => {
+  if (!error || typeof error !== 'object' || !('stack' in error) || typeof error.stack !== 'string') {
     return ''
   }
 
@@ -48,10 +48,11 @@ export const getErrorCodeFrame = (scriptContent: string, error: any, contextLine
     codeFrame += `${prefix}${lineNumStr} | ${lineContent}\n`
 
     // Add a caret pointing to the error column on the error line
-    if (isErrorLine && column > 0) {
-      const caretPosition = column - 1
-      codeFrame += `   ${' '.repeat(numberWidth)} | ${' '.repeat(caretPosition)}^\n`
+    if (!isErrorLine || column <= 0) {
+      continue
     }
+    const caretPosition = column - 1
+    codeFrame += `   ${' '.repeat(numberWidth)} | ${' '.repeat(caretPosition)}^\n`
   }
 
   return codeFrame

@@ -1,9 +1,12 @@
+import type { HTMLElement } from 'happy-dom-without-node'
+import type { Window } from 'happy-dom-without-node'
 import { expect, test } from '@jest/globals'
 import { createWindow } from '../src/parts/CreateWindow/CreateWindow.ts'
 import * as ExecuteScripts from '../src/parts/CreateWindowAndExecuteScripts/CreateWindowAndExecuteScripts.ts'
 import * as DispatchClickEvent from '../src/parts/DispatchClickEvent/DispatchClickEvent.ts'
 import { executeScripts } from '../src/parts/ExecuteScripts/ExecuteScripts.ts'
 import * as RuntimeDiagnostics from '../src/parts/RuntimeDiagnostics/RuntimeDiagnostics.ts'
+import { getElement } from '../test-fixtures/dom.ts'
 
 test('executeScripts should return a document and window', () => {
   const result = ExecuteScripts.createWindowAndExecuteScripts('<html><body><div>hello</div></body></html>', [])
@@ -16,7 +19,7 @@ test('executeScripts should execute script that modifies textContent', () => {
   const html = '<html><body><div id="target">before</div></body></html>'
   const scripts = ['document.getElementById("target").textContent = "after"']
   const { document: doc } = ExecuteScripts.createWindowAndExecuteScripts(html, scripts)
-  const target = doc.querySelector('#target')
+  const target = getElement(doc, '#target')
   expect(target).toBeDefined()
   expect(target.textContent).toBe('after')
 })
@@ -25,15 +28,15 @@ test('executeScripts should execute script that modifies innerHTML', () => {
   const html = '<html><body><div id="container"></div></body></html>'
   const scripts = ['document.getElementById("container").innerHTML = "<p>dynamic</p>"']
   const { document: doc } = ExecuteScripts.createWindowAndExecuteScripts(html, scripts)
-  const container = doc.querySelector('#container')
-  expect(container.innerHTML).toBe('<p>dynamic</p>')
+  const container = getElement(doc, '#container')
+  expect(container.children[0]?.outerHTML).toBe('<p>dynamic</p>')
 })
 
 test('executeScripts should execute multiple scripts in order', () => {
   const html = '<html><body><div id="result"></div></body></html>'
   const scripts = ['document.getElementById("result").textContent = "step1"', 'document.getElementById("result").textContent += ",step2"']
   const { document: doc } = ExecuteScripts.createWindowAndExecuteScripts(html, scripts)
-  expect(doc.querySelector('#result').textContent).toBe('step1,step2')
+  expect(getElement(doc, '#result').textContent).toBe('step1,step2')
 })
 
 test('executeScripts should handle script that creates new elements', () => {
@@ -49,7 +52,7 @@ test('executeScripts should handle script that creates new elements', () => {
     `,
   ]
   const { document: doc } = ExecuteScripts.createWindowAndExecuteScripts(html, scripts)
-  const list = doc.querySelector('#list')
+  const list = getElement(doc, '#list')
   expect(list.children.length).toBe(3)
   expect(list.children[0].textContent).toBe('Item 0')
   expect(list.children[1].textContent).toBe('Item 1')
@@ -61,7 +64,7 @@ test('executeScripts should handle script that removes elements', () => {
   const scripts = ['document.getElementById("child").remove()']
   const { document: doc } = ExecuteScripts.createWindowAndExecuteScripts(html, scripts)
   expect(doc.querySelector('#child')).toBeNull()
-  expect(doc.querySelector('#parent').children.length).toBe(0)
+  expect(getElement(doc, '#parent').children.length).toBe(0)
 })
 
 test('executeScripts should handle script that modifies classes', () => {
@@ -74,7 +77,7 @@ test('executeScripts should handle script that modifies classes', () => {
     `,
   ]
   const { document: doc } = ExecuteScripts.createWindowAndExecuteScripts(html, scripts)
-  const box = doc.querySelector('#box')
+  const box = getElement(doc, '#box')
   expect(box.classList.contains('blue')).toBe(true)
   expect(box.classList.contains('large')).toBe(true)
   expect(box.classList.contains('red')).toBe(false)
@@ -84,14 +87,14 @@ test('executeScripts should handle script that modifies attributes', () => {
   const html = '<html><body><img id="img" src="old.png"></body></html>'
   const scripts = ['document.getElementById("img").setAttribute("src", "new.png")']
   const { document: doc } = ExecuteScripts.createWindowAndExecuteScripts(html, scripts)
-  expect(doc.querySelector('#img').getAttribute('src')).toBe('new.png')
+  expect(getElement(doc, '#img').getAttribute('src')).toBe('new.png')
 })
 
 test('executeScripts should handle script with querySelector', () => {
   const html = '<html><body><div class="card"><h2>Title</h2><p>Content</p></div></body></html>'
   const scripts = ['document.querySelector(".card h2").textContent = "New Title"']
   const { document: doc } = ExecuteScripts.createWindowAndExecuteScripts(html, scripts)
-  expect(doc.querySelector('.card h2').textContent).toBe('New Title')
+  expect(getElement(doc, '.card h2').textContent).toBe('New Title')
 })
 
 test('executeScripts should handle script with querySelectorAll', () => {
@@ -113,7 +116,7 @@ test('executeScripts should survive script errors gracefully', () => {
   const scripts = ['throw new Error("intentional error")', 'document.getElementById("ok").textContent = "still works"']
   const { document: doc } = ExecuteScripts.createWindowAndExecuteScripts(html, scripts)
   // Second script should still run despite first throwing
-  expect(doc.querySelector('#ok').textContent).toBe('still works')
+  expect(getElement(doc, '#ok').textContent).toBe('still works')
 })
 
 test('executeScripts should capture script errors with a code frame', () => {
@@ -157,14 +160,14 @@ test('executeScripts should capture asynchronous animation frame errors', async 
 test('executeScripts should handle empty scripts array', () => {
   const html = '<html><body><div>unchanged</div></body></html>'
   const { document: doc } = ExecuteScripts.createWindowAndExecuteScripts(html, [])
-  expect(doc.body.querySelector('div').textContent).toBe('unchanged')
+  expect(getElement(doc, 'div').textContent).toBe('unchanged')
 })
 
 test('executeScripts should provide window object to scripts', () => {
   const html = '<html><body><div id="result"></div></body></html>'
   const scripts = ['document.getElementById("result").textContent = typeof window']
   const { document: doc } = ExecuteScripts.createWindowAndExecuteScripts(html, scripts)
-  expect(doc.querySelector('#result').textContent).toBe('object')
+  expect(getElement(doc, '#result').textContent).toBe('object')
 })
 
 test('executeScripts should bind bare addEventListener to window', () => {
@@ -184,14 +187,14 @@ test('executeScripts should bind bare addEventListener to window', () => {
       key: 'a',
     }),
   )
-  expect(doc.querySelector('#result').textContent).toBe('yes')
+  expect(getElement(doc, '#result').textContent).toBe('yes')
 })
 
 test('executeScripts should handle script that changes styles', () => {
   const html = '<html><body><div id="styled"></div></body></html>'
   const scripts = ['document.getElementById("styled").style.color = "red"']
   const { document: doc } = ExecuteScripts.createWindowAndExecuteScripts(html, scripts)
-  expect(doc.querySelector('#styled').style.color).toBe('red')
+  expect(getElement<HTMLElement>(doc, '#styled').style.color).toBe('red')
 })
 
 test('executeScripts should handle script with toggle visibility', () => {
@@ -204,7 +207,7 @@ test('executeScripts should handle script with toggle visibility', () => {
     `,
   ]
   const { document: doc } = ExecuteScripts.createWindowAndExecuteScripts(html, scripts)
-  const menu = doc.querySelector('#menu')
+  const menu = getElement(doc, '#menu')
   expect(menu.classList.contains('visible')).toBe(true)
   expect(menu.classList.contains('hidden')).toBe(false)
 })
@@ -247,7 +250,7 @@ test('executeScripts should handle counter pattern', () => {
     `,
   ]
   const { document: doc } = ExecuteScripts.createWindowAndExecuteScripts(html, scripts)
-  expect(doc.querySelector('#count').textContent).toBe('3')
+  expect(getElement(doc, '#count').textContent).toBe('3')
 })
 
 test('executeScripts with dispatchClickEvent should execute onclick handler and update textContent', () => {
@@ -260,7 +263,7 @@ test('executeScripts with dispatchClickEvent should execute onclick handler and 
     `,
   ]
   const { document: doc, window } = ExecuteScripts.createWindowAndExecuteScripts(html, scripts)
-  const button = doc.querySelector('#btn')
+  const button = getElement<HTMLElement>(doc, '#btn')
 
   // Initial state
   expect(button.textContent).toBe('Click me')
@@ -282,7 +285,7 @@ test('executeScripts with dispatchClickEvent should execute onclick handler and 
     `,
   ]
   const { document: doc, window } = ExecuteScripts.createWindowAndExecuteScripts(html, scripts)
-  const button = doc.querySelector('#btn')
+  const button = getElement<HTMLElement>(doc, '#btn')
 
   // Initial state
   expect(button.textContent).toBe('Click me')
@@ -303,12 +306,12 @@ test('executeScripts shares top-level var bindings between scripts and inline ha
     'var landscape = new Landscape(); var blueRobot = new BlueRobot()',
   ]
   const { document, window } = ExecuteScripts.createWindowAndExecuteScripts(html, scripts)
-  const { blueRobot, landscape } = window
+  const { blueRobot, landscape } = window as Window & { readonly blueRobot: { readonly mode: string }; readonly landscape: { readonly name: string } }
 
   expect(landscape.name).toBe('landscape')
-  DispatchClickEvent.dispatchClickEvent(document.querySelector('#walk'), window)
+  DispatchClickEvent.dispatchClickEvent(getElement(document, '#walk'), window)
   expect(blueRobot.mode).toBe('walk')
-  DispatchClickEvent.dispatchClickEvent(document.querySelector('#stop'), window)
+  DispatchClickEvent.dispatchClickEvent(getElement(document, '#stop'), window)
   expect(blueRobot.mode).toBe('idle')
 })
 
@@ -318,29 +321,29 @@ test('executeScripts keeps top-level var bindings isolated between windows', () 
     "document.querySelector('#result').textContent = typeof Landscape",
   ])
 
-  expect(first.window.Landscape).toBeDefined()
-  expect(second.document.querySelector('#result').textContent).toBe('undefined')
+  expect((first.window as Window & { readonly Landscape?: unknown }).Landscape).toBeDefined()
+  expect(getElement(second.document, '#result').textContent).toBe('undefined')
 })
 
 test('executeScripts should set window.innerWidth and window.innerHeight', () => {
   const html = '<html><body><div id="result"></div></body></html>'
   const scripts = ['document.getElementById("result").textContent = window.innerWidth + "x" + window.innerHeight']
   const { document: doc } = ExecuteScripts.createWindowAndExecuteScripts(html, scripts, 800, 600)
-  expect(doc.querySelector('#result').textContent).toBe('800x600')
+  expect(getElement(doc, '#result').textContent).toBe('800x600')
 })
 
 test('executeScripts should set globalThis.innerWidth and globalThis.innerHeight', () => {
   const html = '<html><body><div id="result"></div></body></html>'
   const scripts = ['document.getElementById("result").textContent = globalThis.innerWidth + "x" + globalThis.innerHeight']
   const { document: doc } = ExecuteScripts.createWindowAndExecuteScripts(html, scripts, 1024, 768)
-  expect(doc.querySelector('#result').textContent).toBe('1024x768')
+  expect(getElement(doc, '#result').textContent).toBe('1024x768')
 })
 
 test('executeScripts should have default innerWidth and innerHeight of 0', () => {
   const html = '<html><body><div id="result"></div></body></html>'
   const scripts = ['document.getElementById("result").textContent = window.innerWidth + "x" + window.innerHeight']
   const { document: doc } = ExecuteScripts.createWindowAndExecuteScripts(html, scripts)
-  expect(doc.querySelector('#result').textContent).toBe('0x0')
+  expect(getElement(doc, '#result').textContent).toBe('0x0')
 })
 
 test('executeScripts should expose devicePixelRatio on window and globalThis', () => {
@@ -350,8 +353,8 @@ test('executeScripts should expose devicePixelRatio on window and globalThis', (
     'document.getElementById("global-result").textContent = String(globalThis.devicePixelRatio)',
   ]
   const { document: doc } = ExecuteScripts.createWindowAndExecuteScripts(html, scripts)
-  expect(doc.querySelector('#window-result').textContent).toBe('1')
-  expect(doc.querySelector('#global-result').textContent).toBe('1')
+  expect(getElement(doc, '#window-result').textContent).toBe('1')
+  expect(getElement(doc, '#global-result').textContent).toBe('1')
 })
 
 test('executeScripts should expose CanvasRenderingContext2D for canvas scripts', () => {
@@ -363,7 +366,7 @@ test('executeScripts should expose CanvasRenderingContext2D for canvas scripts',
 
   const html = '<html><body><canvas id="canvas"></canvas><div id="result"></div></body></html>'
   const { document, window } = createWindow(html)
-  const canvas = document.querySelector('#canvas') as any
+  const canvas = getElement(document, '#canvas') as unknown as { getContext: () => MockCanvasRenderingContext2D }
   const context = new MockCanvasRenderingContext2D()
   canvas.getContext = (): MockCanvasRenderingContext2D => context
 
@@ -375,7 +378,7 @@ test('executeScripts should expose CanvasRenderingContext2D for canvas scripts',
   ])
 
   expect(error).toBeNull()
-  expect(document.querySelector('#result')?.textContent).toBe('true')
+  expect(getElement(document, '#result')?.textContent).toBe('true')
 })
 
 test('executeScripts should expose getComputedStyle on globalThis and window', () => {
@@ -390,6 +393,6 @@ test('executeScripts should expose getComputedStyle on globalThis and window', (
   const { document: doc, error } = ExecuteScripts.createWindowAndExecuteScripts(html, scripts)
 
   expect(error).toBeNull()
-  expect(doc.querySelector('#global-result')?.textContent).toBe('rgba(255,255,255,0.07)')
-  expect(doc.querySelector('#window-result')?.textContent).toBe('rgba(255,255,255,0.07)')
+  expect(getElement(doc, '#global-result')?.textContent).toBe('rgba(255,255,255,0.07)')
+  expect(getElement(doc, '#window-result')?.textContent).toBe('rgba(255,255,255,0.07)')
 })

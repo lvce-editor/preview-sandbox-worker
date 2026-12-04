@@ -1,5 +1,5 @@
 import type { VirtualDomNode } from '@lvce-editor/virtual-dom-worker'
-import type { Document } from 'happy-dom-without-node'
+import type { Document, Element, Node } from 'happy-dom-without-node'
 import { VirtualDomElements } from '@lvce-editor/constants'
 import { mergeClassNames, text } from '@lvce-editor/virtual-dom-worker'
 import * as ClassNames from '../ClassNames/ClassNames.ts'
@@ -21,12 +21,12 @@ export interface SerializeResult {
 }
 
 interface SerializeContext {
-  readonly elementMap: Record<string, any>
+  readonly elementMap: Record<string, Element>
   nextId: number
 }
 
 // eslint-disable-next-line @typescript-eslint/prefer-readonly-parameter-types
-const getOrCreateHdId = (node: any, context: SerializeContext): string => {
+const getOrCreateHdId = (node: Element, context: SerializeContext): string => {
   const existingHdId = node.getAttribute?.('data-id')
   if (existingHdId) {
     const numericValue = Number(existingHdId)
@@ -50,7 +50,8 @@ const serializeAttributeName = (attrName: string): string => {
   return attrName
 }
 
-const applyAllowedAttributes = (targetNode: any, sourceNode: any): void => {
+// eslint-disable-next-line @typescript-eslint/prefer-readonly-parameter-types -- copies attributes into the output node
+const applyAllowedAttributes = (targetNode: Record<string, unknown>, sourceNode: Element): void => {
   const { attributes } = sourceNode
   if (!attributes) {
     return
@@ -58,20 +59,21 @@ const applyAllowedAttributes = (targetNode: any, sourceNode: any): void => {
   for (let i = 0; i < attributes.length; i++) {
     const attr = attributes[i]
     const attrName = attr.name
-    if (IsDefaultAllowedAttribute.isDefaultAllowedAttribute(attrName, [])) {
-      const finalName = serializeAttributeName(attrName)
-      targetNode[finalName] = attr.value
+    if (!IsDefaultAllowedAttribute.isDefaultAllowedAttribute(attrName, [])) {
+      continue
     }
+    const finalName = serializeAttributeName(attrName)
+    targetNode[finalName] = attr.value
   }
 }
 
 // eslint-disable-next-line @typescript-eslint/prefer-readonly-parameter-types
-const serializeNode = (node: any, dom: readonly VirtualDomNode[], css: readonly string[], context: SerializeContext): number => {
-  const { nodeType } = node
+const serializeNode = (child: Node, dom: readonly VirtualDomNode[], css: readonly string[], context: SerializeContext): number => {
+  const { nodeType } = child
 
   // Text node
   if (nodeType === 3) {
-    const textContent = node.textContent || ''
+    const textContent = child.textContent || ''
     if (textContent) {
       ;(dom as VirtualDomNode[]).push(text(textContent))
       return 1
@@ -84,6 +86,7 @@ const serializeNode = (node: any, dom: readonly VirtualDomNode[], css: readonly 
     return 0
   }
 
+  const node = child as Element & { readonly __canvasId?: number }
   const tagName = (node.tagName || '').toLowerCase()
 
   // Extract CSS from style elements
@@ -112,7 +115,7 @@ const serializeNode = (node: any, dom: readonly VirtualDomNode[], css: readonly 
 
   // Canvas element with transferred OffscreenCanvas — emit a Reference node
   if (tagName === 'canvas' && node.__canvasId !== undefined) {
-    const refNode: any = {
+    const refNode = {
       childCount: 0,
       type: VirtualDomElements.Reference,
       uid: node.__canvasId,
@@ -126,7 +129,7 @@ const serializeNode = (node: any, dom: readonly VirtualDomNode[], css: readonly 
   }
 
   // Normal element - create a VirtualDomNode
-  const newNode: any = {
+  const newNode: VirtualDomNode & { childCount: number; [key: string]: unknown } = {
     childCount: 0,
     type: GetVirtualDomTag.getVirtualDomTag(tagName),
   }
@@ -153,7 +156,7 @@ const serializeNode = (node: any, dom: readonly VirtualDomNode[], css: readonly 
 }
 
 // eslint-disable-next-line @typescript-eslint/prefer-readonly-parameter-types
-export const serialize = (document: Document, elementMap: Record<string, any> = Object.create(null)): SerializeResult => {
+export const serialize = (document: Document, elementMap: Record<string, Element> = Object.create(null)): SerializeResult => {
   const dom: VirtualDomNode[] = []
   const css: string[] = []
   const context: SerializeContext = { elementMap, nextId: 0 }
@@ -170,7 +173,7 @@ export const serialize = (document: Document, elementMap: Record<string, any> = 
     rootChildCount += serializeNode(childNodes[i], dom, css, context)
   }
 
-  const bodyNode: any = {
+  const bodyNode: VirtualDomNode & { className?: string; [key: string]: unknown } = {
     childCount: rootChildCount,
     type: VirtualDomElements.Div,
   }

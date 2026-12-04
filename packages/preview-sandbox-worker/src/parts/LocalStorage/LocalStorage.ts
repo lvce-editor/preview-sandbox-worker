@@ -4,7 +4,7 @@ interface Storage {
   key(index: number): string | null
   readonly length: number
   removeItem(key: string): void
-  setItem(key: string, value: string): void
+  setItem(key: string, value: unknown): void
 }
 
 export const createLocalStorage = (): Storage => {
@@ -17,7 +17,7 @@ export const createLocalStorage = (): Storage => {
     return null
   }
 
-  const setItem = (key: string, value: string): void => {
+  const setItem = (key: string, value: unknown): void => {
     store.set(key, String(value))
   }
 

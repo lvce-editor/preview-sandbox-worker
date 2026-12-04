@@ -1,10 +1,10 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'preview.edge-link-attributes'
+export const name = 'preview-edge-link-attributes'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
   const filePath = `${tmpDir}/preview-edge-link-attributes.html`
   const html =
     '<!doctype html><html><body><a id="download" href="./report.txt" rel="nofollow" download="report.txt" hreflang="en" target="_blank">download</a></body></html>'

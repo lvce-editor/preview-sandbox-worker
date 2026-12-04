@@ -1,8 +1,8 @@
-import type { PreviewState } from '../PreviewState/PreviewState.ts'
+import type { HTMLInputElement } from 'happy-dom-without-node'
 import * as DispatchChangeEvent from '../DispatchChangeEvent/DispatchChangeEvent.ts'
 import * as HappyDomState from '../HappyDomState/HappyDomState.ts'
 
-const handleChangeLocal = (uid: number, hdId: string, value: string): any => {
+const handleChangeLocal = (uid: number, hdId: string, value: string): void => {
   const happyDomInstance = HappyDomState.get(uid)
   if (!happyDomInstance) {
     return
@@ -12,10 +12,11 @@ const handleChangeLocal = (uid: number, hdId: string, value: string): any => {
     return
   }
 
-  element.value = value
+  const input = element as HTMLInputElement
+  input.value = value
   DispatchChangeEvent.dispatchChangeEvent(element, happyDomInstance.window)
 }
 
-export const handleChange = (uid: number, hdId: string, value: string): PreviewState | Promise<PreviewState> => {
+export const handleChange = (uid: number, hdId: string, value: string): void => {
   return handleChangeLocal(uid, hdId, value)
 }

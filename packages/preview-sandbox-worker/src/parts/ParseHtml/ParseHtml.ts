@@ -20,7 +20,9 @@ const TAGS_TO_CAPTURE_AS_CSS = new Set(['style'])
 // Tags where we capture content as JavaScript
 const TAGS_TO_CAPTURE_AS_JS = new Set(['script'])
 
-const rootTemplate: VirtualDomNode = {
+type MutableNode = VirtualDomNode & { childCount: number; [key: string]: unknown }
+
+const rootTemplate: MutableNode = {
   childCount: 0,
   type: VirtualDomElements.Root,
 }
@@ -43,9 +45,9 @@ export const parseHtml = (html: string, allowedAttributes: readonly string[] = [
   const dom: VirtualDomNode[] = []
   const css: string[] = []
   const scripts: string[] = []
-  const root: VirtualDomNode = { ...rootTemplate }
-  let current: any = root
-  const stack: VirtualDomNode[] = [root]
+  const root: MutableNode = { ...rootTemplate }
+  let current = root
+  const stack: MutableNode[] = [root]
   const tagStack: string[] = [] // Track tag names to match closing tags
   let attributeName = ''
   let lastTagWasSelfClosing = false
@@ -176,7 +178,7 @@ export const parseHtml = (html: string, allowedAttributes: readonly string[] = [
         // Normal tag processing
         else if (skipDepth === 0) {
           current.childCount++
-          const newNode: VirtualDomNode = {
+          const newNode: MutableNode = {
             childCount: 0,
             type: GetVirtualDomTag.getVirtualDomTag(token.text),
           }
@@ -215,7 +217,7 @@ export const parseHtml = (html: string, allowedAttributes: readonly string[] = [
       value: root.childCount,
     })
   } catch {
-    ;(dom as any).rootChildCount = root.childCount
+    ;(dom as typeof dom & { rootChildCount?: number }).rootChildCount = root.childCount
   }
 
   return { css, dom, scripts }

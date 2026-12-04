@@ -60,7 +60,7 @@ test('handleMouseleave dispatches mouseleave with normalized coordinates', async
     }
   })
 
-  await HandleMouseleave.handleMouseleave(uid, hdId, 44, 30, 14, 10)
+  HandleMouseleave.handleMouseleave(uid, hdId, 44, 30, 14, 10)
 
   expect(received).toEqual({
     clientX: 30,
@@ -107,7 +107,7 @@ test('handlePointerdown dispatches pointerdown listeners', async () => {
     button = nextButton
   })
 
-  await HandlePointerdown.handlePointerdown(uid, hdId, 28, 19, 8, 9, 2)
+  HandlePointerdown.handlePointerdown(uid, hdId, 28, 19, 8, 9, 2)
 
   expect(pointerType).toBe('mouse')
   expect(clientX).toBe(20)

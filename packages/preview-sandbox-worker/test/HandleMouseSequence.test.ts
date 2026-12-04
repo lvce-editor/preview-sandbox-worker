@@ -1,3 +1,4 @@
+import type { HTMLElement } from 'happy-dom-without-node'
 import { afterEach, expect, test } from '@jest/globals'
 import { Window } from 'happy-dom-without-node'
 import * as HandleClick from '../src/parts/HandleClick/HandleClick.ts'
@@ -6,6 +7,7 @@ import * as HandleMousemove from '../src/parts/HandleMousemove/HandleMousemove.t
 import * as HandleMouseup from '../src/parts/HandleMouseup/HandleMouseup.ts'
 import * as HappyDomState from '../src/parts/HappyDomState/HappyDomState.ts'
 import * as SerializeHappyDom from '../src/parts/SerializeHappyDom/SerializeHappyDom.ts'
+import { getElement } from '../test-fixtures/dom.ts'
 
 interface CoordinatesEvent {
   readonly clientX: number
@@ -21,7 +23,7 @@ test('mouse down/move/up should not break follow-up click dispatch', async () =>
   const window = new Window({ url: 'https://localhost:3000' })
   const { document } = window
   document.body.innerHTML = '<button id="btn">Click</button>'
-  const button = document.querySelector('#btn')
+  const button = getElement<HTMLElement>(document, '#btn')
   if (!button) {
     throw new Error('expected button element to exist')
   }
@@ -44,14 +46,14 @@ test('mouse down/move/up should not break follow-up click dispatch', async () =>
   })
 
   let clicked = false
-  button.addEventListener('click', (_event: any) => {
+  button.addEventListener('click', (_event: unknown) => {
     clicked = true
   })
 
-  await HandleMousedown.handleMousedown(uid, hdId, 10, 10)
-  await HandleMousemove.handleMousemove(uid, hdId, 11, 11, 0, 0)
-  await HandleMouseup.handleMouseup(uid, hdId, 11, 11)
-  await HandleClick.handleClick(uid, hdId, 11, 11)
+  HandleMousedown.handleMousedown(uid, hdId, 10, 10)
+  HandleMousemove.handleMousemove(uid, hdId, 11, 11, 0, 0)
+  HandleMouseup.handleMouseup(uid, hdId, 11, 11)
+  HandleClick.handleClick(uid, hdId, 11, 11)
 
   expect(clicked).toBe(true)
 })
@@ -61,7 +63,7 @@ test('click should not clear element targeting for later mouse events', async ()
   const window = new Window({ url: 'https://localhost:3000' })
   const { document } = window
   document.body.innerHTML = '<button id="btn">Click</button>'
-  const button = document.querySelector('#btn')
+  const button = getElement<HTMLElement>(document, '#btn')
   if (!button) {
     throw new Error('expected button element to exist')
   }
@@ -91,8 +93,8 @@ test('click should not clear element targeting for later mouse events', async ()
     receivedEvents.push('mousemove')
   })
 
-  await HandleClick.handleClick(uid, hdId, 11, 11)
-  await HandleMousemove.handleMousemove(uid, hdId, 12, 12, 0, 0)
+  HandleClick.handleClick(uid, hdId, 11, 11)
+  HandleMousemove.handleMousemove(uid, hdId, 12, 12, 0, 0)
 
   expect(receivedEvents).toEqual(['click', 'mousemove'])
 })
@@ -102,7 +104,7 @@ test('click should normalize coordinates using preview offsets', async () => {
   const window = new Window({ url: 'https://localhost:3000' })
   const { document } = window
   document.body.innerHTML = '<button id="btn">Click</button>'
-  const button = document.querySelector('#btn')
+  const button = getElement<HTMLElement>(document, '#btn')
   if (!button) {
     throw new Error('expected button element to exist')
   }
@@ -134,7 +136,7 @@ test('click should normalize coordinates using preview offsets', async () => {
     }
   })
 
-  await HandleClick.handleClick(uid, hdId, 31, 45, 20, 30)
+  HandleClick.handleClick(uid, hdId, 31, 45, 20, 30)
 
   expect(receivedCoordinates).toEqual({
     clientX: 11,

@@ -1,9 +1,9 @@
-import type { Document, Window } from 'happy-dom-without-node'
+import type { Document, Element, Window } from 'happy-dom-without-node'
 
 /* eslint-disable @typescript-eslint/prefer-readonly-parameter-types */
 interface HappyDomInstance {
   readonly document: Document
-  readonly elementMap: Record<string, any>
+  readonly elementMap: Record<string, Element>
   readonly window: Window
 }
 

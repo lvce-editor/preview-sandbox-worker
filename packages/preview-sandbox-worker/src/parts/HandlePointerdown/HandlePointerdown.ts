@@ -1,7 +1,7 @@
 import * as DispatchPointerdownEvent from '../DispatchPointerdownEvent/DispatchPointerdownEvent.ts'
 import * as HappyDomState from '../HappyDomState/HappyDomState.ts'
 
-const handlePointerdownLocal = (uid: number, hdId: string, clientX: number, clientY: number, x: number, y: number, button: number): any => {
+const handlePointerdownLocal = (uid: number, hdId: string, clientX: number, clientY: number, x: number, y: number, button: number): void => {
   const happyDomInstance = HappyDomState.get(uid)
   if (!happyDomInstance) {
     return
@@ -22,6 +22,6 @@ export const handlePointerdown = (
   x: number = 0,
   y: number = 0,
   button: number = 0,
-): any => {
+): void => {
   return handlePointerdownLocal(uid, hdId, clientX, clientY, x, y, button)
 }

@@ -1,10 +1,21 @@
 /* eslint-disable @typescript-eslint/prefer-readonly-parameter-types */
-import type { Document } from 'happy-dom-without-node'
+import type { Document, Element, HTMLElement } from 'happy-dom-without-node'
 import * as CanvasState from '../CanvasState/CanvasState.ts'
 import { createCanvasFrameSink } from '../CreateCanvasFrameSink/CreateCanvasFrameSink.ts'
 import * as GeometryState from '../GeometryState/GeometryState.ts'
 import { getOffscreenCanvas } from '../GetOffscreenCanvas/GetOffscreenCanvas.ts'
 import { toNumber } from '../ToNumber/ToNumber.ts'
+
+interface PatchedCanvas extends HTMLElement {
+  __canvasId?: number
+  __offscreenCanvas?: OffscreenCanvas
+  getContext?: (contextType: string, options?: unknown) => OffscreenRenderingContext | null
+  hasPointerCapture?: () => boolean
+  height: number
+  releasePointerCapture?: () => void
+  setPointerCapture?: () => void
+  width: number
+}
 
 interface CanvasCanvasDimensions {
   readonly height: number
@@ -47,18 +58,19 @@ const toCanvasRect = (rect: CanvasBoundingClientRectJson): CanvasBoundingClientR
   }
 }
 
-const reflectCanvasDimensionAttribute = (element: any, name: 'width' | 'height', value: number): void => {
+const reflectCanvasDimensionAttribute = (element: Element, name: 'width' | 'height', value: number): void => {
   element.setAttribute(name, String(value))
 }
 
-const getCanvasDimensions = (element: any): CanvasCanvasDimensions => {
+const getCanvasDimensions = (element: Element): CanvasCanvasDimensions => {
   return {
     height: toNumber(element.getAttribute('height') || 300),
     width: toNumber(element.getAttribute('width') || 300),
   }
 }
 
-export const patchCanvasElement = (element: any, uid: number, reservation: CanvasReservation): void => {
+export const patchCanvasElement = (canvas: Element, uid: number, reservation: CanvasReservation): void => {
+  const element = canvas as PatchedCanvas
   const { height, width } = getCanvasDimensions(element)
   const { canvasId, offscreenCanvas, presentationPort } = reservation
   const frameSink = presentationPort ? createCanvasFrameSink(offscreenCanvas, presentationPort) : undefined
@@ -69,7 +81,7 @@ export const patchCanvasElement = (element: any, uid: number, reservation: Canva
   element.__offscreenCanvas = offscreenCanvas
   element.dataset.id = dataId
   let webglContext: WebGLRenderingContext | WebGL2RenderingContext | null = null
-  element.getContext = (contextType: string, options?: any): any => {
+  element.getContext = (contextType: string, options?: unknown): OffscreenRenderingContext | null => {
     const context = offscreenCanvas.getContext(contextType as '2d', options)
     frameSink?.observeContext(context, contextType)
     if (context && (contextType === 'webgl' || contextType === 'webgl2')) {
@@ -94,7 +106,7 @@ export const patchCanvasElement = (element: any, uid: number, reservation: Canva
     set: (newWidth: number | string) => {
       widthValue = toNumber(newWidth)
       reflectCanvasDimensionAttribute(element, 'width', widthValue)
-      element.__offscreenCanvas.width = widthValue
+      offscreenCanvas.width = widthValue
     },
   })
 
@@ -106,7 +118,7 @@ export const patchCanvasElement = (element: any, uid: number, reservation: Canva
     set: (newHeight: number | string) => {
       heightValue = toNumber(newHeight)
       reflectCanvasDimensionAttribute(element, 'height', heightValue)
-      element.__offscreenCanvas.height = heightValue
+      offscreenCanvas.height = heightValue
     },
   })
 
@@ -134,7 +146,8 @@ export const patchCanvasElement = (element: any, uid: number, reservation: Canva
     get: () => heightValue,
   })
 
-  element.getBoundingClientRect = (): CanvasBoundingClientRect => {
+  const geometry = element as unknown as { getBoundingClientRect: () => CanvasBoundingClientRect }
+  geometry.getBoundingClientRect = (): CanvasBoundingClientRect => {
     const rect = GeometryState.getRect(uid, dataId)
     if (rect) {
       return toCanvasRect(rect)
@@ -157,8 +170,8 @@ export const patchCanvasElement = (element: any, uid: number, reservation: Canva
 const installCanvasCreationHooks = (document: Document, uid: number, reservations: CanvasReservation[]): void => {
   const originalCreateElement = document.createElement.bind(document)
   const originalCreateElementNS = document.createElementNS.bind(document)
-  const patchCreatedElement = (element: any, qualifiedName: string): any => {
-    if (qualifiedName.toLowerCase() !== 'canvas' || element.__canvasId !== undefined) {
+  const patchCreatedElement = (element: Element, qualifiedName: string): Element => {
+    if (qualifiedName.toLowerCase() !== 'canvas' || (element as PatchedCanvas).__canvasId !== undefined) {
       return element
     }
     const reservation = reservations.shift()
@@ -168,13 +181,13 @@ const installCanvasCreationHooks = (document: Document, uid: number, reservation
     return element
   }
 
-  document.createElement = ((qualifiedName: string, options?: any): any => {
+  document.createElement = ((qualifiedName: string, options?: { is: string }): Element => {
     return patchCreatedElement(originalCreateElement(qualifiedName, options), qualifiedName)
   }) as typeof document.createElement
 
-  document.createElementNS = ((namespace: string, qualifiedName: string, options?: any): any => {
+  document.createElementNS = (namespace: string, qualifiedName: string, options?: { is: string }): Element => {
     return patchCreatedElement(originalCreateElementNS(namespace, qualifiedName, options), qualifiedName)
-  }) as typeof document.createElementNS
+  }
 }
 
 export const patchCanvasElements = async (document: Document, uid: number, dynamicCanvasCount: number = 0): Promise<void> => {

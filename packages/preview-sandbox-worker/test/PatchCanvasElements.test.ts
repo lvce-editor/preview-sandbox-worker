@@ -1,26 +1,29 @@
-/* eslint-disable @typescript-eslint/prefer-readonly-parameter-types */
+import type { Event } from 'happy-dom-without-node'
 import { afterEach, beforeAll, expect, test } from '@jest/globals'
 import { PreviewWorker, RendererWorker } from '@lvce-editor/rpc-registry'
+/* eslint-disable @typescript-eslint/prefer-readonly-parameter-types */
 import { Window } from 'happy-dom-without-node'
+import type { SandboxCanvas } from '../test-fixtures/SandboxCanvas.ts'
 import * as CanvasState from '../src/parts/CanvasState/CanvasState.ts'
 import * as GeometryState from '../src/parts/GeometryState/GeometryState.ts'
 import { executeCallback } from '../src/parts/GetOffscreenCanvas/GetOffscreenCanvas.ts'
 import * as PatchCanvasElements from '../src/parts/PatchCanvasElements/PatchCanvasElements.ts'
+import { getElement } from '../test-fixtures/dom.ts'
 
 // OffscreenCanvas is a Web Worker API not available in Node.js
 // Provide a minimal mock for testing
 class MockOffscreenCanvas {
   width: number
   height: number
-  readonly oncontextlost: ((this: any, ev: Readonly<Event>) => any) | null = null
-  readonly oncontextrestored: ((this: any, ev: Readonly<Event>) => any) | null = null
+  readonly oncontextlost: ((this: unknown, ev: Readonly<Event>) => unknown) | null = null
+  readonly oncontextrestored: ((this: unknown, ev: Readonly<Event>) => unknown) | null = null
 
   constructor(width: number, height: number) {
     this.width = width
     this.height = height
   }
 
-  getContext(_type: string): any {
+  getContext(_type: string): unknown {
     return {
       arc: (): void => {},
       beginPath: (): void => {},
@@ -38,7 +41,7 @@ class MockOffscreenCanvas {
     }
   }
 
-  transferToImageBitmap(): any {
+  transferToImageBitmap(): unknown {
     return {}
   }
 
@@ -46,9 +49,9 @@ class MockOffscreenCanvas {
     return new Blob()
   }
 
-  addEventListener(_type: string, _listener: any, _options?: Readonly<boolean | AddEventListenerOptions>): void {}
+  addEventListener(_type: string, _listener: unknown, _options?: Readonly<boolean | AddEventListenerOptions>): void {}
 
-  removeEventListener(_type: string, _listener: any, _options?: Readonly<boolean | EventListenerOptions>): void {}
+  removeEventListener(_type: string, _listener: unknown, _options?: Readonly<boolean | EventListenerOptions>): void {}
 
   dispatchEvent(_event: Readonly<Event>): boolean {
     return true
@@ -57,8 +60,7 @@ class MockOffscreenCanvas {
 
 beforeAll(() => {
   if (!('OffscreenCanvas' in globalThis)) {
-    // @ts-ignore
-    globalThis.OffscreenCanvas = MockOffscreenCanvas
+    Object.assign(globalThis, { OffscreenCanvas: MockOffscreenCanvas })
   }
 })
 
@@ -68,21 +70,19 @@ afterEach(() => {
 })
 
 test.skip('patchCanvasElements should do nothing when no canvas elements exist', async () => {
-  const window = new Window({ url: 'https://localhost:3000' })
-  const { document } = window
+  const { document } = new Window({ url: 'https://localhost:3000' })
   document.documentElement.innerHTML = '<body><div>hello</div></body>'
   await PatchCanvasElements.patchCanvasElements(document, 1)
   expect(CanvasState.get(1)).toBeUndefined()
 })
 
 test.skip('patchCanvasElements should create OffscreenCanvas for canvas element', async () => {
-  const window = new Window({ url: 'https://localhost:3000' })
-  const { document } = window
+  const { document } = new Window({ url: 'https://localhost:3000' })
   document.documentElement.innerHTML = '<body><canvas id="game" width="320" height="480"></canvas></body>'
   const mockOffscreenCanvas = new MockOffscreenCanvas(320, 480)
   using _mockRpc = RendererWorker.registerMockRpc({
     'OffscreenCanvas.createForPreview': (id: number) => {
-      executeCallback(id, mockOffscreenCanvas, 1)
+      executeCallback(id, mockOffscreenCanvas as unknown as OffscreenCanvas, 1)
     },
   })
   await PatchCanvasElements.patchCanvasElements(document, 1)
@@ -93,18 +93,17 @@ test.skip('patchCanvasElements should create OffscreenCanvas for canvas element'
 })
 
 test.skip('patchCanvasElements should make getContext return a real 2d context', async () => {
-  const window = new Window({ url: 'https://localhost:3000' })
-  const { document } = window
+  const { document } = new Window({ url: 'https://localhost:3000' })
   document.documentElement.innerHTML = '<body><canvas id="game" width="320" height="480"></canvas></body>'
   const mockOffscreenCanvas = new MockOffscreenCanvas(320, 480)
   using _mockRpc = RendererWorker.registerMockRpc({
     'OffscreenCanvas.createForPreview': (id: number) => {
-      executeCallback(id, mockOffscreenCanvas, 1)
+      executeCallback(id, mockOffscreenCanvas as unknown as OffscreenCanvas, 1)
     },
   })
   await PatchCanvasElements.patchCanvasElements(document, 1)
-  const canvas = document.querySelector('canvas') as any
-  const ctx = canvas.getContext('2d')
+  const canvas = getElement<SandboxCanvas>(document, 'canvas')
+  const ctx = canvas.getContext('2d')!
   expect(ctx).toBeDefined()
   expect(typeof ctx.fillRect).toBe('function')
   expect(typeof ctx.clearRect).toBe('function')
@@ -114,24 +113,22 @@ test.skip('patchCanvasElements should make getContext return a real 2d context',
 })
 
 test.skip('patchCanvasElements should return undefined for non-2d context', async () => {
-  const window = new Window({ url: 'https://localhost:3000' })
-  const { document } = window
+  const { document } = new Window({ url: 'https://localhost:3000' })
   document.documentElement.innerHTML = '<body><canvas id="game" width="320" height="480"></canvas></body>'
   const mockOffscreenCanvas = new MockOffscreenCanvas(320, 480)
   using _mockRpc = RendererWorker.registerMockRpc({
     'OffscreenCanvas.createForPreview': (id: number) => {
-      executeCallback(id, mockOffscreenCanvas, 1)
+      executeCallback(id, mockOffscreenCanvas as unknown as OffscreenCanvas, 1)
     },
   })
   await PatchCanvasElements.patchCanvasElements(document, 1)
-  const canvas = document.querySelector('canvas') as any
+  const canvas = getElement<SandboxCanvas>(document, 'canvas')
   const ctx = canvas.getContext('webgl')
   expect(ctx).toBeUndefined()
 })
 
 test.skip('patchCanvasElements should handle multiple canvas elements', async () => {
-  const window = new Window({ url: 'https://localhost:3000' })
-  const { document } = window
+  const { document } = new Window({ url: 'https://localhost:3000' })
   document.documentElement.innerHTML = '<body><canvas width="100" height="100"></canvas><canvas width="200" height="200"></canvas></body>'
   const mockOffscreenCanvas1 = new MockOffscreenCanvas(100, 100)
   const mockOffscreenCanvas2 = new MockOffscreenCanvas(200, 200)
@@ -139,7 +136,7 @@ test.skip('patchCanvasElements should handle multiple canvas elements', async ()
   let callIndex = 0
   using _mockRpc = RendererWorker.registerMockRpc({
     'OffscreenCanvas.createForPreview': (id: number) => {
-      executeCallback(id, canvases[callIndex], callIndex)
+      executeCallback(id, canvases[callIndex] as unknown as OffscreenCanvas, callIndex)
       callIndex++
     },
   })
@@ -151,23 +148,21 @@ test.skip('patchCanvasElements should handle multiple canvas elements', async ()
 })
 
 test.skip('patchCanvasElements should set __canvasId on canvas elements', async () => {
-  const window = new Window({ url: 'https://localhost:3000' })
-  const { document } = window
+  const { document } = new Window({ url: 'https://localhost:3000' })
   document.documentElement.innerHTML = '<body><canvas width="100" height="100"></canvas></body>'
   const mockOffscreenCanvas = new MockOffscreenCanvas(100, 100)
   using _mockRpc = RendererWorker.registerMockRpc({
     'OffscreenCanvas.createForPreview': (id: number) => {
-      executeCallback(id, mockOffscreenCanvas, 42)
+      executeCallback(id, mockOffscreenCanvas as unknown as OffscreenCanvas, 42)
     },
   })
   await PatchCanvasElements.patchCanvasElements(document, 1)
-  const canvas = document.querySelector('canvas') as any
+  const canvas = getElement<SandboxCanvas>(document, 'canvas')
   expect(canvas.__canvasId).toBeDefined()
   expect(typeof canvas.__canvasId).toBe('number')
 })
 test.skip('patchCanvasElements should allow width/height property changes', async () => {
-  const window = new Window({ url: 'https://localhost:3000' })
-  const { document } = window
+  const { document } = new Window({ url: 'https://localhost:3000' })
   document.documentElement.innerHTML = '<body><canvas width="100" height="100"></canvas></body>'
   const mockOffscreenCanvas1 = new MockOffscreenCanvas(100, 100)
   const mockOffscreenCanvas2 = new MockOffscreenCanvas(200, 150)
@@ -176,11 +171,11 @@ test.skip('patchCanvasElements should allow width/height property changes', asyn
     'OffscreenCanvas.createForPreview': (id: number) => {
       callCount++
       const canvas = callCount === 1 ? mockOffscreenCanvas1 : mockOffscreenCanvas2
-      executeCallback(id, canvas, callCount)
+      executeCallback(id, canvas as unknown as OffscreenCanvas, callCount)
     },
   })
   await PatchCanvasElements.patchCanvasElements(document, 1)
-  const canvas = document.querySelector('canvas') as any
+  const canvas = getElement<SandboxCanvas>(document, 'canvas')
   const initialWidth = canvas.width
   const initialHeight = canvas.height
   expect(initialWidth).toBe(100)
@@ -196,24 +191,28 @@ test.skip('patchCanvasElements should allow width/height property changes', asyn
 })
 
 test.skip('patchCanvasElements callback should be called on dimension changes', async () => {
-  const window = new Window({ url: 'https://localhost:3000' })
-  const { document } = window
+  const { document } = new Window({ url: 'https://localhost:3000' })
   document.documentElement.innerHTML = '<body><canvas width="100" height="100"></canvas></body>'
   const mockOffscreenCanvas = new MockOffscreenCanvas(100, 100)
   const changes: Array<{ width: number; height: number }> = []
 
   using _mockRpc = RendererWorker.registerMockRpc({
     'OffscreenCanvas.createForPreview': (id: number) => {
-      executeCallback(id, mockOffscreenCanvas, 1)
+      executeCallback(id, mockOffscreenCanvas as unknown as OffscreenCanvas, 1)
     },
   })
 
-  // @ts-ignore
-  await PatchCanvasElements.patchCanvasElements(document, 1, async (element, width, height) => {
+  // The skipped test retains the legacy canvas resize callback it documents.
+  const patchLegacyCanvas = PatchCanvasElements.patchCanvasElements as unknown as (
+    document: Parameters<typeof PatchCanvasElements.patchCanvasElements>[0],
+    uid: number,
+    onResize: (element: SandboxCanvas, width: number, height: number) => Promise<void>,
+  ) => Promise<void>
+  await patchLegacyCanvas(document, 1, async (_element, width, height) => {
     changes.push({ height, width })
   })
 
-  const canvas = document.querySelector('canvas') as any
+  const canvas = getElement<SandboxCanvas>(document, 'canvas')
 
   // Change width first
   canvas.width = 200
@@ -234,42 +233,45 @@ test.skip('patchCanvasElements callback should be called on dimension changes', 
 })
 
 test.skip('patchCanvasElements should set data-id attribute on canvas elements', async () => {
-  const window = new Window({ url: 'https://localhost:3000' })
-  const { document } = window
+  const { document } = new Window({ url: 'https://localhost:3000' })
   document.documentElement.innerHTML = '<body><canvas width="100" height="100"></canvas></body>'
   const mockOffscreenCanvas = new MockOffscreenCanvas(100, 100)
 
   using _mockRpc = RendererWorker.registerMockRpc({
     'OffscreenCanvas.createForPreview': (id: number) => {
-      executeCallback(id, mockOffscreenCanvas, 1)
+      executeCallback(id, mockOffscreenCanvas as unknown as OffscreenCanvas, 1)
     },
   })
 
   await PatchCanvasElements.patchCanvasElements(document, 1)
-  const canvas = document.querySelector('canvas') as any
+  const canvas = getElement<SandboxCanvas>(document, 'canvas')
   expect(canvas.dataset.id).toBeDefined()
   expect(canvas.dataset.id).toBe(String(canvas.__canvasId))
 })
 
 test.skip('patchCanvasElements callback should include cssRule parameter on dimension changes', async () => {
-  const window = new Window({ url: 'https://localhost:3000' })
-  const { document } = window
+  const { document } = new Window({ url: 'https://localhost:3000' })
   document.documentElement.innerHTML = '<body><canvas width="100" height="100"></canvas></body>'
   const mockOffscreenCanvas = new MockOffscreenCanvas(100, 100)
   const changes: Array<{ width: number; height: number; cssRule?: string }> = []
 
   using _mockRpc = RendererWorker.registerMockRpc({
     'OffscreenCanvas.createForPreview': (id: number) => {
-      executeCallback(id, mockOffscreenCanvas, 1)
+      executeCallback(id, mockOffscreenCanvas as unknown as OffscreenCanvas, 1)
     },
   })
 
-  // @ts-ignore
-  await PatchCanvasElements.patchCanvasElements(document, 1, async (element, width, height, cssRule) => {
+  // The skipped test retains the legacy canvas resize callback it documents.
+  const patchLegacyCanvas = PatchCanvasElements.patchCanvasElements as unknown as (
+    document: Parameters<typeof PatchCanvasElements.patchCanvasElements>[0],
+    uid: number,
+    onResize: (element: SandboxCanvas, width: number, height: number, cssRule: string) => Promise<void>,
+  ) => Promise<void>
+  await patchLegacyCanvas(document, 1, async (_element, width, height, cssRule) => {
     changes.push({ cssRule, height, width })
   })
 
-  const canvas = document.querySelector('canvas') as any
+  const canvas = getElement<SandboxCanvas>(document, 'canvas')
   const dataUid = canvas.dataset.id
 
   // Change width
@@ -288,19 +290,18 @@ test.skip('patchCanvasElements callback should include cssRule parameter on dime
 })
 
 test('patchCanvasElements should provide getBoundingClientRect based on canvas dimensions', async () => {
-  const window = new Window({ url: 'https://localhost:3000' })
-  const { document } = window
+  const { document } = new Window({ url: 'https://localhost:3000' })
   document.documentElement.innerHTML = '<body><canvas id="game" width="320" height="180"></canvas></body>'
   const mockOffscreenCanvas = new MockOffscreenCanvas(320, 180)
 
   using _mockRpc = PreviewWorker.registerMockRpc({
     'Preview.createOffscreenCanvas': (_uid: number, id: number) => {
-      executeCallback(id, mockOffscreenCanvas, 1)
+      executeCallback(id, mockOffscreenCanvas as unknown as OffscreenCanvas, 1)
     },
   })
 
   await PatchCanvasElements.patchCanvasElements(document, 1)
-  const canvas = document.querySelector('#game') as any
+  const canvas = getElement<SandboxCanvas>(document, '#game')
   const rect = canvas.getBoundingClientRect()
 
   expect(rect.left).toBe(0)
@@ -327,8 +328,7 @@ test('patchCanvasElement should support pointer capture on offscreen canvases', 
 
 test('patchCanvasElements should prefer geometry snapshot values when available', async () => {
   const uid = 1
-  const window = new Window({ url: 'https://localhost:3000' })
-  const { document } = window
+  const { document } = new Window({ url: 'https://localhost:3000' })
   document.documentElement.innerHTML = '<body><canvas id="game" width="320" height="180"></canvas></body>'
   const mockOffscreenCanvas = new MockOffscreenCanvas(320, 180)
 
@@ -346,12 +346,12 @@ test('patchCanvasElements should prefer geometry snapshot values when available'
 
   using _mockRpc = PreviewWorker.registerMockRpc({
     'Preview.createOffscreenCanvas': (_previewUid: number, id: number) => {
-      executeCallback(id, mockOffscreenCanvas, 7)
+      executeCallback(id, mockOffscreenCanvas as unknown as OffscreenCanvas, 7)
     },
   })
 
   await PatchCanvasElements.patchCanvasElements(document, uid)
-  const canvas = document.querySelector('#game') as any
+  const canvas = getElement<SandboxCanvas>(document, '#game')
   const rect = canvas.getBoundingClientRect()
 
   expect(rect.left).toBe(11)

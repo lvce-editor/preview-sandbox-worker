@@ -1,8 +1,7 @@
-import type { PreviewState } from '../PreviewState/PreviewState.ts'
 import * as DispatchKeyupEvent from '../DispatchKeyupEvent/DispatchKeyupEvent.ts'
 import * as HappyDomState from '../HappyDomState/HappyDomState.ts'
 
-const handleKeyupLocal = (uid: number, hdId: string, key: string, code: string): any => {
+const handleKeyupLocal = (uid: number, hdId: string, key: string, code: string): void => {
   const happyDomInstance = HappyDomState.get(uid)
   if (!happyDomInstance) {
     return
@@ -15,6 +14,6 @@ const handleKeyupLocal = (uid: number, hdId: string, key: string, code: string):
   DispatchKeyupEvent.dispatchKeyupEvent(element, happyDomInstance.window, key, code)
 }
 
-export const handleKeyup = (uid: number, hdId: string, key: string, code: string): PreviewState | Promise<PreviewState> => {
+export const handleKeyup = (uid: number, hdId: string, key: string, code: string): void => {
   return handleKeyupLocal(uid, hdId, key, code)
 }
