@@ -4,7 +4,7 @@ export const name = 'preview-edge-comments'
 
 export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright has no typed Workspace.setUri
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Workspace.setUri', tmpDir)
   const filePath = `${tmpDir}/preview-edge-comments.html`
   const html = `<!doctype html><html><body><div id="items"></div><script>
@@ -17,7 +17,8 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
     items.append(before, comment, after)
   </script></body></html>`
   await FileSystem.writeFile(filePath, html)
-  await Preview.open(filePath)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Layout.showPreview', filePath)
   const preview = Locator('.Viewlet.Preview')
   await expect(preview).toBeVisible()
   const items = preview.locator('#items span')
