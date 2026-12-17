@@ -5,9 +5,10 @@ export const name = 'preview-add-event-listener-global'
 // Requires the integrated preview view and its editable sandbox document.
 export const skip = 1
 
-export const test: Test = async ({ expect, FileSystem, Locator, Preview, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Preview }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setUri(tmpDir)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright has no typed Workspace.setUri
+  await Command.execute('Workspace.setUri', tmpDir)
   const filePath = `${tmpDir}/preview-test-add-event-listener-global.html`
   const html = `<!DOCTYPE html>
 <html>
