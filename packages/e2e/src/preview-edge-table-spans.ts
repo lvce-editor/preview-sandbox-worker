@@ -3,9 +3,9 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'preview-edge-table-spans'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
+export const test: Test = async ({ expect, FileSystem, Locator, Preview, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Command.execute('Workspace.setUri', tmpDir)
+  await Workspace.setUri(tmpDir)
   const filePath = `${tmpDir}/preview-edge-table-spans.html`
   const html = `<!doctype html><html><body><table id="matrix"><thead><tr><th id="heading" colspan="2" scope="colgroup">Heading</th></tr></thead><tbody><tr><td id="side" rowspan="2">Side</td><td>A</td></tr><tr><td>B</td></tr></tbody></table><p id="result">pending</p><script>
     const heading = document.getElementById('heading')
@@ -13,7 +13,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
     document.getElementById('result').textContent = [heading.getAttribute('colspan'), heading.getAttribute('scope'), side.getAttribute('rowspan')].join('|')
   </script></body></html>`
   await FileSystem.writeFile(filePath, html)
-  await Command.execute('Layout.showPreview', filePath)
+  await Preview.open(filePath)
   const preview = Locator('.Viewlet.Preview')
   await expect(preview).toBeVisible()
   const rows = preview.locator('#matrix tbody tr')

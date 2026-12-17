@@ -3,10 +3,10 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'preview-innerwidth-innerheight'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main }) => {
+export const test: Test = async ({ expect, FileSystem, Locator, Main, Preview, Workspace }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
-  await Command.execute('Workspace.setUri', tmpDir)
+  await Workspace.setUri(tmpDir)
   const filePath = `${tmpDir}/preview-test-inner-width.html`
   const html = `<!DOCTYPE html>
 <html>
@@ -29,7 +29,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
   await Main.openUri(filePath)
 
   // act
-  await Command.execute('Layout.showPreview', filePath)
+  await Preview.open(filePath)
 
   // assert
   const previewArea = Locator('.Viewlet.Preview')

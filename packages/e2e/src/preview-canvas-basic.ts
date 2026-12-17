@@ -2,10 +2,10 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'preview-canvas-basic'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
+export const test: Test = async ({ expect, FileSystem, Locator, Preview, Workspace }) => {
   // Create a temporary HTML file with canvas element
   const tmpDir = await FileSystem.getTmpDir()
-  await Command.execute('Workspace.setUri', tmpDir)
+  await Workspace.setUri(tmpDir)
   const filePath = `${tmpDir}/preview-test-canvas.html`
   const html = `<!DOCTYPE html>
 <html>
@@ -57,7 +57,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   await FileSystem.writeFile(filePath, html)
 
   // Open the preview with the HTML file
-  await Command.execute('Layout.showPreview', filePath)
+  await Preview.open(filePath)
 
   // Wait for preview to render
   const previewArea = Locator('.Viewlet.Preview')

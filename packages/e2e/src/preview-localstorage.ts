@@ -5,10 +5,10 @@ export const name = 'preview-localstorage'
 // Requires the integrated preview view and its editable sandbox document.
 export const skip = 1
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, Preview }) => {
+export const test: Test = async ({ expect, FileSystem, Locator, Main, Preview, Workspace }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
-  await Command.execute('Workspace.setUri', tmpDir)
+  await Workspace.setUri(tmpDir)
   const filePath = `${tmpDir}/preview-test-localstorage.html`
   const html = `<!DOCTYPE html>
 <html>
@@ -55,7 +55,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, P
   await Main.openUri(filePath)
 
   // act & assert - Open preview
-  await Command.execute('Layout.showPreview', filePath)
+  await Preview.open(filePath)
   const previewArea = Locator('.Viewlet.Preview')
   await expect(previewArea).toBeVisible()
   const resultDiv = previewArea.locator('#result')

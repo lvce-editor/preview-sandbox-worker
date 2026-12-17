@@ -2,9 +2,9 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'preview-edge-insert-adjacent-html'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
+export const test: Test = async ({ expect, FileSystem, Locator, Preview, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Command.execute('Workspace.setUri', tmpDir)
+  await Workspace.setUri(tmpDir)
   const filePath = `${tmpDir}/preview-edge-insert-adjacent-html.html`
   const html = `<!doctype html><html><body><div id="target"><span id="middle">middle</span></div><script>
       const middle = document.getElementById('middle')
@@ -12,7 +12,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
       middle.insertAdjacentHTML('afterend', '<span id="after">after</span>')
     </script></body></html>`
   await FileSystem.writeFile(filePath, html)
-  await Command.execute('Layout.showPreview', filePath)
+  await Preview.open(filePath)
   const preview = Locator('.Viewlet.Preview')
   await expect(preview).toBeVisible()
   const children = preview.locator('#target span')

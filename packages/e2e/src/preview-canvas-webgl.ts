@@ -2,9 +2,9 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'preview-canvas-webgl'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Preview }) => {
+export const test: Test = async ({ expect, FileSystem, Locator, Preview, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Command.execute('Workspace.setUri', tmpDir)
+  await Workspace.setUri(tmpDir)
   const filePath = `${tmpDir}/preview-webgl.html`
   await FileSystem.writeFile(
     filePath,
@@ -30,7 +30,7 @@ document.getElementById('resize').addEventListener('click', () => {
 });
 </script></body></html>`,
   )
-  await Command.execute('Layout.showPreview', filePath)
+  await Preview.open(filePath)
   const preview = Locator('.Viewlet.Preview')
   const canvas = preview.locator('#scene')
   const pixel = preview.locator('#pixel')

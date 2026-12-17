@@ -5,10 +5,10 @@ export const name = 'preview-button-increment'
 // Requires the integrated preview view and its editable sandbox document.
 export const skip = 1
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, Preview }) => {
+export const test: Test = async ({ expect, FileSystem, Locator, Main, Preview, Workspace }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
-  await Command.execute('Workspace.setUri', tmpDir)
+  await Workspace.setUri(tmpDir)
   const filePath = `${tmpDir}preview-test-button-${Date.now()}.html`
   const html = `<!DOCTYPE html>
 <html>
@@ -31,7 +31,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, P
 
   await FileSystem.writeFile(filePath, html)
   await Main.openUri(filePath)
-  await Command.execute('Layout.showPreview', filePath)
+  await Preview.open(filePath)
   const previewArea = Locator('.Viewlet.Preview')
   await expect(previewArea).toBeVisible()
   const countSpan = previewArea.locator('#count')
