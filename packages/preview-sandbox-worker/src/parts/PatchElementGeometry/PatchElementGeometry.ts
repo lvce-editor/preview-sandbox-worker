@@ -29,7 +29,7 @@ const getCanvasDimension = (element: Element, name: 'width' | 'height'): number 
   if (Number.isFinite(value)) {
     return value
   }
-  const attributeValue = Number(element.getAttribute?.(name) || 0)
+  const attributeValue = Number(element.getAttribute(name) || 0)
   if (Number.isFinite(attributeValue)) {
     return attributeValue
   }
@@ -38,9 +38,6 @@ const getCanvasDimension = (element: Element, name: 'width' | 'height'): number 
 
 const getDirectCanvasChildRect = (element: Element): GeometryRectWithJson | undefined => {
   const { children } = element
-  if (!children) {
-    return undefined
-  }
   for (let i = 0; i < children.length; i++) {
     const child = children[i]
     const tagName = (child?.tagName || '').toLowerCase()

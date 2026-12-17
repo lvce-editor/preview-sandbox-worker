@@ -376,7 +376,7 @@ test('executeScripts should expose CanvasRenderingContext2D for canvas scripts',
   ])
 
   expect(error).toBeNull()
-  expect(getElement(document, '#result')?.textContent).toBe('true')
+  expect(getElement(document, '#result').textContent).toBe('true')
 })
 
 test('executeScripts should expose getComputedStyle on globalThis and window', () => {
@@ -391,6 +391,6 @@ test('executeScripts should expose getComputedStyle on globalThis and window', (
   const { document: doc, error } = ExecuteScripts.createWindowAndExecuteScripts(html, scripts)
 
   expect(error).toBeNull()
-  expect(getElement(doc, '#global-result')?.textContent).toBe('rgba(255,255,255,0.07)')
-  expect(getElement(doc, '#window-result')?.textContent).toBe('rgba(255,255,255,0.07)')
+  expect(getElement(doc, '#global-result').textContent).toBe('rgba(255,255,255,0.07)')
+  expect(getElement(doc, '#window-result').textContent).toBe('rgba(255,255,255,0.07)')
 })

@@ -3,7 +3,7 @@ import type { Document, Element, Window } from 'happy-dom-without-node'
 /* eslint-disable @typescript-eslint/prefer-readonly-parameter-types */
 interface HappyDomInstance {
   readonly document: Document
-  readonly elementMap: Record<string, Element>
+  readonly elementMap: Record<string, Element | undefined>
   readonly window: Window
 }
 

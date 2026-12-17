@@ -3,7 +3,7 @@ import type { Element, Window } from 'happy-dom-without-node'
 import * as DispatchEvent from '../DispatchEvent/DispatchEvent.ts'
 
 export const dispatchPointerdownEvent = (element: Element, window: Window, clientX: number = 0, clientY: number = 0, button: number = 0): void => {
-  const PointerEventConstructor = window.PointerEvent || window.MouseEvent
+  const PointerEventConstructor = window.PointerEvent
   const buttons = [1, 4, 2, 8, 16][button] || 0
   const pointerdownEvent = new PointerEventConstructor('pointerdown', {
     bubbles: true,

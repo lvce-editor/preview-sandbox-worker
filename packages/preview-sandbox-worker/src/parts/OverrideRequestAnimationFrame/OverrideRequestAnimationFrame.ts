@@ -26,6 +26,7 @@ export const overrideRequestAnimationFrame = (window: Window, uid: number): void
     const id = nextId++
     callbacks.set(id, callback)
     const handle = setTimeout(() => {
+      // eslint-disable-next-line virtual-dom/require-uid-guard-in-deferred-callback -- CanvasState.remove(uid) clears these timers on dispose, and removeAnimationFrameHandle ignores unknown uids
       CanvasState.removeAnimationFrameHandle(uid, handle)
       tick()
     }, FRAME_INTERVAL)
