@@ -4,7 +4,7 @@ import * as Logger from '../Logger/Logger.ts'
 
 type ListenerFunction = (...args: readonly unknown[]) => unknown
 
-export const state: Record<number, ListenerFunction> = Object.create(null)
+export const state: Record<number, ListenerFunction | undefined> = Object.create(null)
 
 export const register = (listener: ListenerFunction): number => {
   const id = Id.create()

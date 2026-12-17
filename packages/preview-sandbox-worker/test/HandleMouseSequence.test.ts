@@ -24,9 +24,6 @@ test('mouse down/move/up should not break follow-up click dispatch', async () =>
   const { document } = window
   document.body.innerHTML = '<button id="btn">Click</button>'
   const button = getElement<HTMLElement>(document, '#btn')
-  if (!button) {
-    throw new Error('expected button element to exist')
-  }
 
   const elementMap = Object.create(null)
   SerializeHappyDom.serialize(document, elementMap)
@@ -64,9 +61,6 @@ test('click should not clear element targeting for later mouse events', async ()
   const { document } = window
   document.body.innerHTML = '<button id="btn">Click</button>'
   const button = getElement<HTMLElement>(document, '#btn')
-  if (!button) {
-    throw new Error('expected button element to exist')
-  }
 
   const elementMap = Object.create(null)
   SerializeHappyDom.serialize(document, elementMap)
@@ -105,9 +99,6 @@ test('click should normalize coordinates using preview offsets', async () => {
   const { document } = window
   document.body.innerHTML = '<button id="btn">Click</button>'
   const button = getElement<HTMLElement>(document, '#btn')
-  if (!button) {
-    throw new Error('expected button element to exist')
-  }
 
   const elementMap = Object.create(null)
   SerializeHappyDom.serialize(document, elementMap)

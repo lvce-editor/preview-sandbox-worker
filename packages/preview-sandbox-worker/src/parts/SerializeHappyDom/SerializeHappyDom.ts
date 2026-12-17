@@ -21,13 +21,14 @@ export interface SerializeResult {
 }
 
 interface SerializeContext {
-  readonly elementMap: Record<string, Element>
+  readonly elementMap: Record<string, Element | undefined>
   nextId: number
 }
 
 // eslint-disable-next-line @typescript-eslint/prefer-readonly-parameter-types
 const getOrCreateHdId = (node: Element, context: SerializeContext): string => {
-  const existingHdId = node.getAttribute?.('data-id')
+  // eslint-disable-next-line unicorn/dom-node-dataset -- the node can be any happy-dom Element, and the Element base class has no dataset
+  const existingHdId = node.getAttribute('data-id')
   if (existingHdId) {
     const numericValue = Number(existingHdId)
     if (Number.isInteger(numericValue) && numericValue >= context.nextId) {
@@ -36,7 +37,8 @@ const getOrCreateHdId = (node: Element, context: SerializeContext): string => {
     return existingHdId
   }
   const hdId = String(context.nextId++)
-  node.setAttribute?.('data-id', hdId)
+  // eslint-disable-next-line unicorn/dom-node-dataset -- the node can be any happy-dom Element, and the Element base class has no dataset
+  node.setAttribute('data-id', hdId)
   return hdId
 }
 
@@ -53,9 +55,6 @@ const serializeAttributeName = (attrName: string): string => {
 // eslint-disable-next-line @typescript-eslint/prefer-readonly-parameter-types -- copies attributes into the output node
 const applyAllowedAttributes = (targetNode: Record<string, unknown>, sourceNode: Element): void => {
   const { attributes } = sourceNode
-  if (!attributes) {
-    return
-  }
   for (let i = 0; i < attributes.length; i++) {
     const attr = attributes[i]
     const attrName = attr.name
@@ -121,9 +120,7 @@ const serializeNode = (child: Node, dom: readonly VirtualDomNode[], css: readonl
       uid: node.__canvasId,
     }
     applyAllowedAttributes(refNode, node)
-    if (context.elementMap) {
-      context.elementMap[node.__canvasId + ''] = node
-    }
+    context.elementMap[node.__canvasId + ''] = node
     ;(dom as VirtualDomNode[]).push(refNode)
     return 1
   }
@@ -156,13 +153,16 @@ const serializeNode = (child: Node, dom: readonly VirtualDomNode[], css: readonl
 }
 
 // eslint-disable-next-line @typescript-eslint/prefer-readonly-parameter-types
-export const serialize = (document: Document, elementMap: Record<string, Element> = Object.create(null)): SerializeResult => {
+export const serialize = (document: Document, elementMap: Record<string, Element | undefined> = Object.create(null)): SerializeResult => {
   const dom: VirtualDomNode[] = []
   const css: string[] = []
   const context: SerializeContext = { elementMap, nextId: 0 }
 
   // Start from document.documentElement (the <html> element)
-  const root = document.documentElement || document.body
+  // Preview scripts can remove the document element or body at runtime.
+  const documentElement = document.documentElement as Element | null
+  const body = document.body as Element | null
+  const root = documentElement || body
   if (!root) {
     return { css, dom }
   }
@@ -177,8 +177,8 @@ export const serialize = (document: Document, elementMap: Record<string, Element
     childCount: rootChildCount,
     type: VirtualDomElements.Div,
   }
-  if (document.body) {
-    applyAllowedAttributes(bodyNode, document.body)
+  if (body) {
+    applyAllowedAttributes(bodyNode, body)
   }
   bodyNode.className = bodyNode.className ? mergeClassNames(ClassNames.Body, bodyNode.className) : ClassNames.Body
   dom.unshift(bodyNode)

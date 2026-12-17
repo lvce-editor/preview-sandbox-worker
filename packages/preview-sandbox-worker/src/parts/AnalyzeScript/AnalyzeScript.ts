@@ -17,7 +17,7 @@ const isDocumentMethod = (node: Node | null | undefined, methodName: string): bo
     return false
   }
   return (
-    node.object?.type === 'Identifier' && node.object.name === 'document' && node.property?.type === 'Identifier' && node.property.name === methodName
+    node.object.type === 'Identifier' && node.object.name === 'document' && node.property.type === 'Identifier' && node.property.name === methodName
   )
 }
 

@@ -8,6 +8,7 @@ export const skip = 1
 export const test: Test = async ({ Command, expect, FileSystem, Locator, Preview }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Workspace.setUri', tmpDir)
   const filePath = `${tmpDir}/preview-test-keydown.html`
   const html = `<!DOCTYPE html>
@@ -39,6 +40,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Preview
 </html>`
 
   await FileSystem.writeFile(filePath, html)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Layout.showPreview', filePath)
   const previewArea = Locator('.Viewlet.Preview')
   await expect(previewArea).toBeVisible()

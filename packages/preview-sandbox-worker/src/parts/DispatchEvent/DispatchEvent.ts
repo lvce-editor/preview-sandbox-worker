@@ -14,7 +14,7 @@ export const dispatchEvent = (element: Document | Element, event: Event): void =
   }
   // Check for an inline HTML attribute that was not converted to a property.
   const attrValue = element.getAttribute(handlerName)
-  const window = element.ownerDocument?.defaultView
+  const window = element.ownerDocument.defaultView
   if (!attrValue || typeof attrValue !== 'string' || !window) {
     return
   }

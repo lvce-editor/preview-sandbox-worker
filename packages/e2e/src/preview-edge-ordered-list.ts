@@ -4,10 +4,12 @@ export const name = 'preview-edge-ordered-list'
 
 export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   const tmpDir = await FileSystem.getTmpDir()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Workspace.setUri', tmpDir)
   const filePath = `${tmpDir}/preview-edge-ordered-list.html`
   const html = '<!doctype html><html><body><ol id="countdown" start="3" reversed><li>three</li><li value="1">one</li></ol></body></html>'
   await FileSystem.writeFile(filePath, html)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Layout.showPreview', filePath)
   const preview = Locator('.Viewlet.Preview')
   await expect(preview).toBeVisible()
