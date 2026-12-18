@@ -62,8 +62,25 @@ const options = {
   ],
 }
 
+/**
+ * Bundles the worker and returns the ids of all modules whose code ended up in the output.
+ * @returns {Promise<readonly string[]>}
+ */
 export const bundleJs = async () => {
   const input = await rollup(options)
   // @ts-ignore
-  await input.write(options.output)
+  const { output } = await input.write(options.output)
+  await input.close()
+  /** @type {string[]} */
+  const moduleIds = []
+  for (const item of output) {
+    if (item.type === 'chunk') {
+      for (const [moduleId, renderedModule] of Object.entries(item.modules)) {
+        if (renderedModule.renderedLength > 0) {
+          moduleIds.push(moduleId)
+        }
+      }
+    }
+  }
+  return moduleIds
 }
