@@ -2,6 +2,7 @@ import { execa } from 'execa'
 import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { bundleJs } from './bundleJs.js'
+import { writeBundledDependenciesSbom } from './bundledDependencies.ts'
 import { root } from './root.js'
 
 const dist = join(root, '.tmp', 'dist')
@@ -52,7 +53,7 @@ const getVersion = async () => {
 await rm(dist, { recursive: true, force: true })
 await mkdir(dist, { recursive: true })
 
-await bundleJs()
+const bundledModuleIds = await bundleJs()
 
 const version = await getVersion()
 
@@ -69,6 +70,12 @@ packageJson.version = version
 packageJson.main = 'dist/previewSandBoxWorkerMain.js'
 
 await writeJson(join(dist, 'package.json'), packageJson)
+await writeBundledDependenciesSbom({
+  moduleIds: bundledModuleIds,
+  name: packageJson.name,
+  version,
+  outFile: join(dist, 'dist', 'bundled-dependencies.cdx.json'),
+})
 
 await cp(join(root, 'README.md'), join(dist, 'README.md'))
 await cp(join(root, 'LICENSE'), join(dist, 'LICENSE'))

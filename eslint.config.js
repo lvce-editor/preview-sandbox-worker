@@ -27,6 +27,13 @@ export default defineConfig([
     },
   },
   {
+    // Advisories are published independently of commits, so the bundled dependency audit needs a schedule.
+    files: ['.github/workflows/audit.yml'],
+    rules: {
+      'github-actions/on': 'off',
+    },
+  },
+  {
     files: ['packages/preview-sandbox-worker/src/parts/DispatchEvent/DispatchEvent.ts'],
     rules: {
       'sonarjs/code-eval': 'off',
