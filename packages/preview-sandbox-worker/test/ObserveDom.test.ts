@@ -37,7 +37,7 @@ test('observe should detect childList mutations and trigger preview update', asy
 
   await window.happyDOM.waitUntilComplete()
 
-  expect(mockRpc.invocations).toEqual([['Preview.handleMutation', 1]])
+  expect(mockRpc.invocations).toStrictEqual([['Preview.handleMutation', 1]])
 })
 
 test('observe should detect attribute mutations and trigger preview update', async () => {
@@ -49,7 +49,7 @@ test('observe should detect attribute mutations and trigger preview update', asy
 
   await window.happyDOM.waitUntilComplete()
 
-  expect(mockRpc.invocations).toEqual([['Preview.handleMutation', 1]])
+  expect(mockRpc.invocations).toStrictEqual([['Preview.handleMutation', 1]])
 })
 
 test('observe should detect characterData mutations and trigger preview update', async () => {
@@ -61,7 +61,7 @@ test('observe should detect characterData mutations and trigger preview update',
 
   await window.happyDOM.waitUntilComplete()
 
-  expect(mockRpc.invocations).toEqual([['Preview.handleMutation', 1]])
+  expect(mockRpc.invocations).toStrictEqual([['Preview.handleMutation', 1]])
 })
 
 test('observe should update HappyDomState with newly added elements', async () => {
@@ -77,7 +77,7 @@ test('observe should update HappyDomState with newly added elements', async () =
 
   const elementMapValues = Object.values(HappyDomState.get(1)!.elementMap)
   expect(elementMapValues).toContain(p)
-  expect(mockRpc.invocations).toEqual([['Preview.handleMutation', 1]])
+  expect(mockRpc.invocations).toStrictEqual([['Preview.handleMutation', 1]])
 })
 
 test('observe should update HappyDomState elementMap', async () => {
@@ -94,7 +94,7 @@ test('observe should update HappyDomState elementMap', async () => {
 
   const elementMapAfter = HappyDomState.get(1)!.elementMap
   expect(elementMapAfter).not.toBe(elementMapBefore)
-  expect(mockRpc.invocations).toEqual([['Preview.handleMutation', 1]])
+  expect(mockRpc.invocations).toStrictEqual([['Preview.handleMutation', 1]])
 })
 
 test('observe should detect mutations from setTimeout in user scripts', async () => {
@@ -109,7 +109,7 @@ test('observe should detect mutations from setTimeout in user scripts', async ()
 
   await window.happyDOM.waitUntilComplete()
 
-  expect(mockRpc.invocations).toEqual([['Preview.handleMutation', 1]])
+  expect(mockRpc.invocations).toStrictEqual([['Preview.handleMutation', 1]])
 })
 
 test('disconnect should stop observing mutations', async () => {
@@ -124,7 +124,7 @@ test('disconnect should stop observing mutations', async () => {
 
   await window.happyDOM.waitUntilComplete()
 
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('observe should replace existing observer for same uid', async () => {
@@ -141,7 +141,7 @@ test('observe should replace existing observer for same uid', async () => {
   await window.happyDOM.waitUntilComplete()
 
   // Should still work, not fire twice
-  expect(mockRpc.invocations).toEqual([['Preview.handleMutation', 1]])
+  expect(mockRpc.invocations).toStrictEqual([['Preview.handleMutation', 1]])
 })
 
 test('observe should not throw when HappyDomState is missing during mutation', async () => {
@@ -158,5 +158,5 @@ test('observe should not throw when HappyDomState is missing during mutation', a
   await window.happyDOM.waitUntilComplete()
 
   // Should not call rerender since there's no happy dom state
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })

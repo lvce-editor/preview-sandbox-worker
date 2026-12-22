@@ -30,7 +30,7 @@ test('clears the console through the preview content update lifecycle', async ()
   expect(previewMock.invocations[0][0]).toBe('Preview.logWarning')
   expect(previewMock.invocations[0][1]).toContain('preview error:')
   expect(previewMock.invocations[0][1]).toContain('const value = dist')
-  expect(previewMock.invocations.at(-1)).toEqual(['Preview.clearOutput'])
+  expect(previewMock.invocations.at(-1)).toStrictEqual(['Preview.clearOutput'])
 })
 
 test.each([new ReferenceError('missing is not defined'), new SyntaxError('Unexpected token')])(
@@ -77,7 +77,7 @@ test('clears preview sandbox output when a clearable error resolves and the sett
   await Promise.resolve()
 
   expect(clearSpy).toHaveBeenCalledTimes(1)
-  expect(previewMock.invocations).toEqual([['Preview.clearOutput']])
+  expect(previewMock.invocations).toStrictEqual([['Preview.clearOutput']])
 })
 
 test('does not clear the console when another error type is resolved', async () => {

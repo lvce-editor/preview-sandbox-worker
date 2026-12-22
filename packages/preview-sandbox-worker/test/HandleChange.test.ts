@@ -53,7 +53,7 @@ test('handleInput keeps the target available for repeated change events', async 
   HandleInput.handleInput(uid, '1', 'blue')
   HandleChange.handleChange(uid, '1', 'blue')
 
-  expect(values).toEqual(['red', 'blue'])
+  expect(values).toStrictEqual(['red', 'blue'])
 })
 
 test('handleChange invokes property and registered listeners once', async () => {
@@ -77,5 +77,5 @@ test('handleChange invokes property and registered listeners once', async () => 
 
   HandleChange.handleChange(uid, '1', 'red')
 
-  expect(values).toEqual(['property:red', 'listener:red'])
+  expect(values).toStrictEqual(['property:red', 'listener:red'])
 })

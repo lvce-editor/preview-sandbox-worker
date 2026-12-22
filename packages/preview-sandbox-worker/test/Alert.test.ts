@@ -9,5 +9,5 @@ test.each([
 ] as const)('$name', ({ value, value2 }) => {
   using mockRpc = DialogWorker.registerMockRpc({ 'ConfirmPrompt.prompt': () => {} })
   Alert.alert(value)
-  expect(mockRpc.invocations).toEqual([['ConfirmPrompt.prompt', value2]])
+  expect(mockRpc.invocations).toStrictEqual([['ConfirmPrompt.prompt', value2]])
 })

@@ -185,7 +185,7 @@ test('setItem - handles JSON string values', () => {
   const storage = createLocalStorage()
   const json = JSON.stringify({ name: 'test', value: 42 })
   storage.setItem('data', json)
-  expect(JSON.parse(storage.getItem('data') as string)).toEqual({ name: 'test', value: 42 })
+  expect(JSON.parse(storage.getItem('data') as string)).toStrictEqual({ name: 'test', value: 42 })
 })
 
 test('getItem - returns null not undefined for missing keys', () => {

@@ -15,13 +15,13 @@ test('serialize should handle empty document', () => {
   const window = new Window({ url: 'https://localhost:3000' })
   const result = SerializeHappyDom.serialize(window.document)
   expect(result.dom).toBeDefined()
-  expect(result.css).toEqual([])
+  expect(result.css).toStrictEqual([])
 })
 
 test('serialize should serialize a single div', () => {
   const doc = createDocument('<body><div>hello</div></body>')
   const result = SerializeHappyDom.serialize(doc)
-  expect(result.dom).toEqual([
+  expect(result.dom).toStrictEqual([
     { childCount: 1, className: 'Body', type: VirtualDomElements.Div },
     { childCount: 1, 'data-id': '0', type: VirtualDomElements.Div },
     text('hello'),
@@ -31,7 +31,7 @@ test('serialize should serialize a single div', () => {
 test('serialize should serialize nested elements', () => {
   const doc = createDocument('<body><div><span>text</span></div></body>')
   const result = SerializeHappyDom.serialize(doc)
-  expect(result.dom).toEqual([
+  expect(result.dom).toStrictEqual([
     { childCount: 1, className: 'Body', type: VirtualDomElements.Div },
     { childCount: 1, 'data-id': '0', type: VirtualDomElements.Div },
     { childCount: 1, 'data-id': '1', type: VirtualDomElements.Span },
@@ -45,7 +45,7 @@ test('serialize should preserve inline SVG elements and attributes', () => {
   )
   const result = SerializeHappyDom.serialize(doc)
 
-  expect(result.dom).toEqual([
+  expect(result.dom).toStrictEqual([
     { childCount: 1, className: 'Body', type: VirtualDomElements.Div },
     { childCount: 4, 'data-id': '0', type: VirtualDomElements.Svg, viewBox: '0 0 100 100' },
     { childCount: 0, 'data-id': '1', height: '40', type: VirtualDomElements.Rect, width: '30', x: '1', y: '2' },
@@ -58,7 +58,7 @@ test('serialize should preserve inline SVG elements and attributes', () => {
 test('serialize should serialize multiple sibling elements', () => {
   const doc = createDocument('<body><div>first</div><div>second</div></body>')
   const result = SerializeHappyDom.serialize(doc)
-  expect(result.dom).toEqual([
+  expect(result.dom).toStrictEqual([
     { childCount: 2, className: 'Body', type: VirtualDomElements.Div },
     { childCount: 1, 'data-id': '0', type: VirtualDomElements.Div },
     text('first'),
@@ -70,14 +70,14 @@ test('serialize should serialize multiple sibling elements', () => {
 test('serialize should handle text nodes', () => {
   const doc = createDocument('<body>just text</body>')
   const result = SerializeHappyDom.serialize(doc)
-  expect(result.dom).toEqual([{ childCount: 1, className: 'Body', type: VirtualDomElements.Div }, text('just text')])
+  expect(result.dom).toStrictEqual([{ childCount: 1, className: 'Body', type: VirtualDomElements.Div }, text('just text')])
 })
 
 // Attribute handling
 test('serialize should convert class to className', () => {
   const doc = createDocument('<body><div class="container"></div></body>')
   const result = SerializeHappyDom.serialize(doc)
-  expect(result.dom).toEqual([
+  expect(result.dom).toStrictEqual([
     { childCount: 1, className: 'Body', type: VirtualDomElements.Div },
     { childCount: 0, className: 'container', 'data-id': '0', type: VirtualDomElements.Div },
   ])
@@ -86,7 +86,7 @@ test('serialize should convert class to className', () => {
 test('serialize should convert type to inputType', () => {
   const doc = createDocument('<body><input type="text"></body>')
   const result = SerializeHappyDom.serialize(doc)
-  expect(result.dom).toEqual([
+  expect(result.dom).toStrictEqual([
     { childCount: 1, className: 'Body', type: VirtualDomElements.Div },
     { childCount: 0, 'data-id': '0', inputType: 'text', type: VirtualDomElements.Input },
   ])
@@ -95,7 +95,7 @@ test('serialize should convert type to inputType', () => {
 test('serialize should include id attribute', () => {
   const doc = createDocument('<body><div id="main"></div></body>')
   const result = SerializeHappyDom.serialize(doc)
-  expect(result.dom).toEqual([
+  expect(result.dom).toStrictEqual([
     { childCount: 1, className: 'Body', type: VirtualDomElements.Div },
     { childCount: 0, 'data-id': '0', id: 'main', type: VirtualDomElements.Div },
   ])
@@ -104,7 +104,7 @@ test('serialize should include id attribute', () => {
 test('serialize should include data attributes', () => {
   const doc = createDocument('<body><div data-value="42"></div></body>')
   const result = SerializeHappyDom.serialize(doc)
-  expect(result.dom).toEqual([
+  expect(result.dom).toStrictEqual([
     { childCount: 1, className: 'Body', type: VirtualDomElements.Div },
     { childCount: 0, 'data-id': '0', 'data-value': '42', type: VirtualDomElements.Div },
   ])
@@ -113,7 +113,7 @@ test('serialize should include data attributes', () => {
 test('serialize should include aria attributes', () => {
   const doc = createDocument('<body><div aria-label="Close"></div></body>')
   const result = SerializeHappyDom.serialize(doc)
-  expect(result.dom).toEqual([
+  expect(result.dom).toStrictEqual([
     { childCount: 1, className: 'Body', type: VirtualDomElements.Div },
     { 'aria-label': 'Close', childCount: 0, 'data-id': '0', type: VirtualDomElements.Div },
   ])
@@ -130,7 +130,7 @@ test('serialize should include style attribute', () => {
 test('serialize should skip script tags', () => {
   const doc = createDocument('<body><div>hello</div><script>var x = 1;</script></body>')
   const result = SerializeHappyDom.serialize(doc)
-  expect(result.dom).toEqual([
+  expect(result.dom).toStrictEqual([
     { childCount: 1, className: 'Body', type: VirtualDomElements.Div },
     { childCount: 1, 'data-id': '0', type: VirtualDomElements.Div },
     text('hello'),
@@ -156,20 +156,20 @@ test('serialize should skip title tags', () => {
 test('serialize should extract CSS from style tags', () => {
   const doc = createDocument('<head><style>body { color: red; }</style></head><body><div>content</div></body>')
   const result = SerializeHappyDom.serialize(doc)
-  expect(result.css).toEqual(['body { color: red; }'])
+  expect(result.css).toStrictEqual(['body { color: red; }'])
 })
 
 test('serialize should extract multiple CSS blocks', () => {
   const doc = createDocument('<head><style>body { color: red; }</style><style>.box { width: 100px; }</style></head><body></body>')
   const result = SerializeHappyDom.serialize(doc)
-  expect(result.css).toEqual(['body { color: red; }', '.box { width: 100px; }'])
+  expect(result.css).toStrictEqual(['body { color: red; }', '.box { width: 100px; }'])
 })
 
 // Complex structures
 test('serialize should handle list structure', () => {
   const doc = createDocument('<body><ul><li>A</li><li>B</li></ul></body>')
   const result = SerializeHappyDom.serialize(doc)
-  expect(result.dom).toEqual([
+  expect(result.dom).toStrictEqual([
     { childCount: 1, className: 'Body', type: VirtualDomElements.Div },
     { childCount: 2, 'data-id': '0', type: VirtualDomElements.Ul },
     { childCount: 1, 'data-id': '1', type: VirtualDomElements.Li },
@@ -191,7 +191,7 @@ test('serialize should handle table structure', () => {
 test('serialize should handle heading elements', () => {
   const doc = createDocument('<body><h1>Title</h1><h2>Subtitle</h2></body>')
   const result = SerializeHappyDom.serialize(doc)
-  expect(result.dom).toEqual([
+  expect(result.dom).toStrictEqual([
     { childCount: 2, className: 'Body', type: VirtualDomElements.Div },
     { childCount: 1, 'data-id': '0', type: VirtualDomElements.H1 },
     text('Title'),
@@ -213,7 +213,7 @@ test('serialize should handle form elements', () => {
 test('serialize should handle deeply nested structure', () => {
   const doc = createDocument('<body><div><div><div><span>deep</span></div></div></div></body>')
   const result = SerializeHappyDom.serialize(doc)
-  expect(result.dom).toEqual([
+  expect(result.dom).toStrictEqual([
     { childCount: 1, className: 'Body', type: VirtualDomElements.Div },
     { childCount: 1, 'data-id': '0', type: VirtualDomElements.Div },
     { childCount: 1, 'data-id': '1', type: VirtualDomElements.Div },
@@ -235,7 +235,7 @@ test('serialize should set rootChildCount on dom array', () => {
 test('serialize should represent body as a virtual div', () => {
   const doc = createDocument('<body><p>hello</p></body>')
   const result = SerializeHappyDom.serialize(doc)
-  expect(result.dom).toEqual([
+  expect(result.dom).toStrictEqual([
     { childCount: 1, className: 'Body', type: VirtualDomElements.Div },
     { childCount: 1, 'data-id': '0', type: VirtualDomElements.P },
     text('hello'),

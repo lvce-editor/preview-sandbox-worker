@@ -5,7 +5,6 @@ export const name = 'preview-edge-table-spans'
 
 export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Workspace.setUri', tmpDir)
   const filePath = `${tmpDir}/preview-edge-table-spans.html`
   const html = `<!doctype html><html><body><table id="matrix"><thead><tr><th id="heading" colspan="2" scope="colgroup">Heading</th></tr></thead><tbody><tr><td id="side" rowspan="2">Side</td><td>A</td></tr><tr><td>B</td></tr></tbody></table><p id="result">pending</p><script>

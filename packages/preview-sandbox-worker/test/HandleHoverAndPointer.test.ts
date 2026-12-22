@@ -62,7 +62,7 @@ test('handleMouseleave dispatches mouseleave with normalized coordinates', async
 
   HandleMouseleave.handleMouseleave(uid, hdId, 44, 30, 14, 10)
 
-  expect(received).toEqual({
+  expect(received).toStrictEqual({
     clientX: 30,
     clientY: 20,
     type: 'mouseleave',
