@@ -4,7 +4,6 @@ export const name = 'preview-edge-body-attributes'
 
 export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Workspace.setUri', tmpDir)
   const filePath = `${tmpDir}/preview-edge-body-attributes.html`
   const html = `<!doctype html><html><body class="page compact" lang="de" dir="rtl"><p id="result">pending</p><script>

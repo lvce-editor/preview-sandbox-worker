@@ -65,7 +65,7 @@ test('completed animation frames do not accumulate handles', async () => {
   OverrideRequestAnimationFrame.overrideRequestAnimationFrame(window, 1)
   window.requestAnimationFrame(() => {})
   await jest.advanceTimersByTimeAsync(50)
-  expect(CanvasState.get(1)?.animationFrameHandles).toEqual([])
+  expect(CanvasState.get(1)?.animationFrameHandles).toStrictEqual([])
 })
 
 test('replacing canvas state stops an old animation loop', async () => {

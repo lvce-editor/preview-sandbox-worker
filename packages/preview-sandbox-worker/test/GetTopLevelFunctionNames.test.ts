@@ -2,48 +2,48 @@ import { expect, test } from '@jest/globals'
 import * as GetTopLevelFunctionNames from '../src/parts/GetTopLevelFunctionNames/GetTopLevelFunctionNames.ts'
 
 test('getTopLevelFunctionNames - empty script', () => {
-  expect(GetTopLevelFunctionNames.getTopLevelFunctionNames('')).toEqual([])
+  expect(GetTopLevelFunctionNames.getTopLevelFunctionNames('')).toStrictEqual([])
 })
 
 test('getTopLevelFunctionNames - single function declaration', () => {
-  expect(GetTopLevelFunctionNames.getTopLevelFunctionNames('function hello() {}')).toEqual(['hello'])
+  expect(GetTopLevelFunctionNames.getTopLevelFunctionNames('function hello() {}')).toStrictEqual(['hello'])
 })
 
 test('getTopLevelFunctionNames - multiple function declarations', () => {
   const script = `function foo() {}
 function bar() {}`
-  expect(GetTopLevelFunctionNames.getTopLevelFunctionNames(script)).toEqual(['foo', 'bar'])
+  expect(GetTopLevelFunctionNames.getTopLevelFunctionNames(script)).toStrictEqual(['foo', 'bar'])
 })
 
 test('getTopLevelFunctionNames - function with underscore name', () => {
-  expect(GetTopLevelFunctionNames.getTopLevelFunctionNames('function _private() {}')).toEqual(['_private'])
+  expect(GetTopLevelFunctionNames.getTopLevelFunctionNames('function _private() {}')).toStrictEqual(['_private'])
 })
 
 test('getTopLevelFunctionNames - function with dollar sign name', () => {
-  expect(GetTopLevelFunctionNames.getTopLevelFunctionNames('function $helper() {}')).toEqual(['$helper'])
+  expect(GetTopLevelFunctionNames.getTopLevelFunctionNames('function $helper() {}')).toStrictEqual(['$helper'])
 })
 
 test('getTopLevelFunctionNames - function after semicolon', () => {
-  expect(GetTopLevelFunctionNames.getTopLevelFunctionNames('var x = 1; function test() {}')).toEqual(['test'])
+  expect(GetTopLevelFunctionNames.getTopLevelFunctionNames('var x = 1; function test() {}')).toStrictEqual(['test'])
 })
 
 test('getTopLevelFunctionNames - no function declarations', () => {
-  expect(GetTopLevelFunctionNames.getTopLevelFunctionNames('var x = 1; var y = 2;')).toEqual([])
+  expect(GetTopLevelFunctionNames.getTopLevelFunctionNames('var x = 1; var y = 2;')).toStrictEqual([])
 })
 
 test('getTopLevelFunctionNames - arrow function is not matched', () => {
-  expect(GetTopLevelFunctionNames.getTopLevelFunctionNames('const fn = () => {}')).toEqual([])
+  expect(GetTopLevelFunctionNames.getTopLevelFunctionNames('const fn = () => {}')).toStrictEqual([])
 })
 
 test('getTopLevelFunctionNames - function expression is not matched', () => {
-  expect(GetTopLevelFunctionNames.getTopLevelFunctionNames('const fn = function() {}')).toEqual([])
+  expect(GetTopLevelFunctionNames.getTopLevelFunctionNames('const fn = function() {}')).toStrictEqual([])
 })
 
 test('getTopLevelFunctionNames - function with body content', () => {
   const script = `function greet() {
   return "hello";
 }`
-  expect(GetTopLevelFunctionNames.getTopLevelFunctionNames(script)).toEqual(['greet'])
+  expect(GetTopLevelFunctionNames.getTopLevelFunctionNames(script)).toStrictEqual(['greet'])
 })
 
 test('getTopLevelFunctionNames - functions separated by newlines', () => {
@@ -52,14 +52,14 @@ test('getTopLevelFunctionNames - functions separated by newlines', () => {
 function b() {}
 
 function c() {}`
-  expect(GetTopLevelFunctionNames.getTopLevelFunctionNames(script)).toEqual(['a', 'b', 'c'])
+  expect(GetTopLevelFunctionNames.getTopLevelFunctionNames(script)).toStrictEqual(['a', 'b', 'c'])
 })
 
 test('getTopLevelFunctionNames - nested function should not be included', () => {
   const script = `function outer() {
   function inner() {}
 }`
-  expect(GetTopLevelFunctionNames.getTopLevelFunctionNames(script)).toEqual(['outer'])
+  expect(GetTopLevelFunctionNames.getTopLevelFunctionNames(script)).toStrictEqual(['outer'])
 })
 
 test('getTopLevelFunctionNames - multiple nested functions', () => {
@@ -68,7 +68,7 @@ test('getTopLevelFunctionNames - multiple nested functions', () => {
   function inner2() {}
 }
 function topLevel() {}`
-  expect(GetTopLevelFunctionNames.getTopLevelFunctionNames(script)).toEqual(['outer', 'topLevel'])
+  expect(GetTopLevelFunctionNames.getTopLevelFunctionNames(script)).toStrictEqual(['outer', 'topLevel'])
 })
 
 test('getTopLevelFunctionNames - deeply nested functions', () => {
@@ -78,5 +78,5 @@ test('getTopLevelFunctionNames - deeply nested functions', () => {
   }
 }
 function d() {}`
-  expect(GetTopLevelFunctionNames.getTopLevelFunctionNames(script)).toEqual(['a', 'd'])
+  expect(GetTopLevelFunctionNames.getTopLevelFunctionNames(script)).toStrictEqual(['a', 'd'])
 })

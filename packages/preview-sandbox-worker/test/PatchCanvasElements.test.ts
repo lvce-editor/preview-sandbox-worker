@@ -230,7 +230,7 @@ test.skip('patchCanvasElements callback should be called on dimension changes', 
   // Callback should have been called at least once
   expect(changes.length).toBeGreaterThan(0)
   // Last change should be width=200, height=150
-  expect(changes.at(-1)).toEqual({ height: 150, width: 200 })
+  expect(changes.at(-1)).toStrictEqual({ height: 150, width: 200 })
 })
 
 test.skip('patchCanvasElements should set data-id attribute on canvas elements', async () => {

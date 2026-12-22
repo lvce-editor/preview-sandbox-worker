@@ -20,7 +20,7 @@ test('evicts the least recently used result at the byte budget', () => {
   cached('a')
   cached('ccc')
   cached('bb')
-  expect(analyze.mock.calls.map((call: readonly [string]) => call[0])).toEqual(['a', 'bb', 'ccc', 'bb'])
+  expect(analyze.mock.calls.map((call: readonly [string]) => call[0])).toStrictEqual(['a', 'bb', 'ccc', 'bb'])
 })
 
 test('oversized scripts are analyzed without displacing cached results', () => {

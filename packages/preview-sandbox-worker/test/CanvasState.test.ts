@@ -34,21 +34,21 @@ test('addAnimationFrameHandle should add a handle', () => {
   CanvasState.set(1, { animationFrameHandles: [], instances: [] })
   CanvasState.addAnimationFrameHandle(1, 42)
   const entry = CanvasState.get(1)
-  expect(entry?.animationFrameHandles).toEqual([42])
+  expect(entry?.animationFrameHandles).toStrictEqual([42])
 })
 
 test('removeAnimationFrameHandle should remove a handle', () => {
   CanvasState.set(1, { animationFrameHandles: [42, 43], instances: [] })
   CanvasState.removeAnimationFrameHandle(1, 42)
   const entry = CanvasState.get(1)
-  expect(entry?.animationFrameHandles).toEqual([43])
+  expect(entry?.animationFrameHandles).toStrictEqual([43])
 })
 
 test('removeAnimationFrameHandle should do nothing for non-existent handle', () => {
   CanvasState.set(1, { animationFrameHandles: [42], instances: [] })
   CanvasState.removeAnimationFrameHandle(1, 99)
   const entry = CanvasState.get(1)
-  expect(entry?.animationFrameHandles).toEqual([42])
+  expect(entry?.animationFrameHandles).toStrictEqual([42])
 })
 
 test('addAnimationFrameHandle should do nothing when uid not found', () => {

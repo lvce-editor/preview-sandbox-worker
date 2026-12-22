@@ -122,7 +122,7 @@ test.each([
     name: 'parseHtml should convert class on nested elements',
   },
 ] as const)('$name', ({ allowedAttributes, expected, html }) => {
-  expect(parseHtmlDom(html, allowedAttributes)).toEqual(expected)
+  expect(parseHtmlDom(html, allowedAttributes)).toStrictEqual(expected)
 })
 
 // Type to inputType conversion tests
@@ -134,7 +134,7 @@ test.each([
 ] as const)('$name', ({ value, value2 }) => {
   const expectedArray = [{ childCount: 0, inputType: value, type: VirtualDomElements.Input }]
   const result = parseHtmlDom(value2, ['type'])
-  expect(result).toEqual(expectedArray)
+  expect(result).toStrictEqual(expectedArray)
 })
 
 test.each([
@@ -432,26 +432,26 @@ test.each([
     name: 'parseHtml should handle consecutive self-closing tags',
   },
 ] as const)('$name', ({ allowedAttributes, expected, html }) => {
-  expect(parseHtmlDom(html, allowedAttributes)).toEqual(expected)
+  expect(parseHtmlDom(html, allowedAttributes)).toStrictEqual(expected)
 })
 
 test('parseHtml should ignore attributes not in allowedAttributes', () => {
   const expectedArray = [{ childCount: 0, 'data-valid': 'yes', type: VirtualDomElements.Div }]
   const allowedAttributes = ['data-valid']
   const result = parseHtmlDom('<div data-valid="yes" data-invalid="no"></div>', allowedAttributes)
-  expect(result).toEqual(expectedArray)
+  expect(result).toStrictEqual(expectedArray)
 })
 
 test('parseHtml should handle empty allowedAttributes array with default common attributes', () => {
   const expectedArray = [{ childCount: 0, className: 'cls', id: 'test', type: VirtualDomElements.Div }]
   const result = parseHtmlDom('<div id="test" class="cls"></div>', [])
-  expect(result).toEqual(expectedArray)
+  expect(result).toStrictEqual(expectedArray)
 })
 
 test('parseHtml should preserve attribute order when multiple allowed', () => {
   const expectedArray = [{ childCount: 0, 'data-first': '1', 'data-second': '2', 'data-third': '3', type: VirtualDomElements.Div }]
   const result = parseHtmlDom('<div data-first="1" data-second="2" data-third="3"></div>', ['data-first', 'data-second', 'data-third'])
-  expect(result).toEqual(expectedArray)
+  expect(result).toStrictEqual(expectedArray)
 })
 
 // Complex real-world examples
@@ -471,7 +471,7 @@ test('parseHtml should parse full card structure', () => {
     { childCount: 0, text: 'Action', type: VirtualDomElements.Text },
   ]
   const result = parseHtmlDom(html, ['class'])
-  expect(result).toEqual(expectedArray)
+  expect(result).toStrictEqual(expectedArray)
 })
 
 test('parseHtml should parse navigation menu', () => {
@@ -491,7 +491,7 @@ test('parseHtml should parse navigation menu', () => {
     { childCount: 0, text: 'Contact', type: VirtualDomElements.Text },
   ]
   const result = parseHtmlDom(html, ['class', 'href', 'rel', 'target'])
-  expect(result).toEqual(expectedArray)
+  expect(result).toStrictEqual(expectedArray)
 })
 
 test('parseHtml should parse article with metadata', () => {
@@ -509,7 +509,7 @@ test('parseHtml should parse article with metadata', () => {
     { childCount: 0, text: 'Article content goes here.', type: VirtualDomElements.Text },
   ]
   const result = parseHtmlDom(html, ['class', 'data-id'])
-  expect(result).toEqual(expectedArray)
+  expect(result).toStrictEqual(expectedArray)
 })
 
 test('parseHtml should maintain childCount property', () => {
@@ -519,7 +519,7 @@ test('parseHtml should maintain childCount property', () => {
     { childCount: 0, type: VirtualDomElements.Span },
   ]
   const result = parseHtmlDom('<div><span></span><span></span></div>', [])
-  expect(result).toEqual(expectedArray)
+  expect(result).toStrictEqual(expectedArray)
 })
 
 test('parseHtml should handle void elements correctly', () => {
@@ -540,12 +540,12 @@ test('parseHtml should handle void elements correctly', () => {
   for (const [elem, expectedType] of testCases) {
     const result = parseHtmlDom(elem, [])
     const expectedArray = [{ childCount: 0, type: expectedType }]
-    expect(result).toEqual(expectedArray)
+    expect(result).toStrictEqual(expectedArray)
   }
 
   // meta tag is now skipped
   const metaResult = parseHtmlDom('<meta>', [])
-  expect(metaResult).toEqual([])
+  expect(metaResult).toStrictEqual([])
 })
 
 test('parseHtml should handle semantic HTML5 elements', () => {
@@ -563,7 +563,7 @@ test('parseHtml should handle semantic HTML5 elements', () => {
     { childCount: 0, text: 'Meta', type: VirtualDomElements.Text },
   ]
   const result = parseHtmlDom(html, [])
-  expect(result).toEqual(expectedArray)
+  expect(result).toStrictEqual(expectedArray)
 })
 
 test.each([
@@ -592,14 +592,14 @@ test.each([
     name: 'parseHtml should parse style attributes by default',
   },
 ] as const)('$name', ({ allowedAttributes, expected, html }) => {
-  expect(parseHtmlDom(html, allowedAttributes)).toEqual(expected)
+  expect(parseHtmlDom(html, allowedAttributes)).toStrictEqual(expected)
 })
 
 test('parseHtml should handle very long attribute values', () => {
   const longValue = 'x'.repeat(1000)
   const expectedArray = [{ childCount: 0, 'data-long': longValue, type: VirtualDomElements.Div }]
   const result = parseHtmlDom(`<div data-long="${longValue}"></div>`, ['data-long'])
-  expect(result).toEqual(expectedArray)
+  expect(result).toStrictEqual(expectedArray)
 })
 
 test('parseHtml should handle many siblings', () => {
@@ -611,7 +611,7 @@ test('parseHtml should handle many siblings', () => {
     expectedArray.push({ childCount: 0, text: `Item ${i}`, type: VirtualDomElements.Text })
   }
   const result = parseHtmlDom(html, [])
-  expect(result).toEqual(expectedArray)
+  expect(result).toStrictEqual(expectedArray)
 })
 
 test('parseHtml should handle deeply nested structure', () => {
@@ -628,7 +628,7 @@ test('parseHtml should handle deeply nested structure', () => {
   }
   html += '</div>'
   const result = parseHtmlDom(html, [])
-  expect(result).toEqual(expectedArrayItems)
+  expect(result).toStrictEqual(expectedArrayItems)
 })
 test.each([
   {
@@ -656,7 +656,7 @@ test.each([
     name: 'parseHtml should skip html tag but process children',
   },
 ] as const)('$name', ({ allowedAttributes, expected, html }) => {
-  expect(parseHtmlDom(html, allowedAttributes)).toEqual(expected)
+  expect(parseHtmlDom(html, allowedAttributes)).toStrictEqual(expected)
 })
 
 test.each([
@@ -698,7 +698,7 @@ test.each([
     name: 'skip titles with multiple words',
   },
 ] as const)('parseHtml should $name', ({ attributes, expected, html }) => {
-  expect(parseHtmlDom(html, attributes)).toEqual(expected)
+  expect(parseHtmlDom(html, attributes)).toStrictEqual(expected)
 })
 
 test('parseHtml should handle multiple meta tags', () => {
@@ -708,19 +708,19 @@ test('parseHtml should handle multiple meta tags', () => {
     'name',
     'content',
   ])
-  expect(result).toEqual(expectedArray)
+  expect(result).toStrictEqual(expectedArray)
 })
 
 test('parseHtml should handle DOCTYPE with html and head tags', () => {
   // style is captured as CSS and not rendered, only div with Content renders
   const expectedArray = [{ childCount: 1, type: VirtualDomElements.Div }, text('Content')]
   const result = parseHtmlDom('<!DOCTYPE html><html><head><style></style></head><div>Content</div></html>', [])
-  expect(result).toEqual(expectedArray)
+  expect(result).toStrictEqual(expectedArray)
 })
 
 test('parseHtml should capture script in head as js content', () => {
   // script tag content is now captured as JavaScript, not rendered as DOM
   const expectedArray: unknown[] = []
   const result = parseHtmlDom('<head><script></script></head>', [])
-  expect(result).toEqual(expectedArray)
+  expect(result).toStrictEqual(expectedArray)
 })

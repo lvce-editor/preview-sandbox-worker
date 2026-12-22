@@ -90,7 +90,7 @@ test('click should not clear element targeting for later mouse events', async ()
   HandleClick.handleClick(uid, hdId, 11, 11)
   HandleMousemove.handleMousemove(uid, hdId, 12, 12, 0, 0)
 
-  expect(receivedEvents).toEqual(['click', 'mousemove'])
+  expect(receivedEvents).toStrictEqual(['click', 'mousemove'])
 })
 
 test('click should normalize coordinates using preview offsets', async () => {
@@ -129,7 +129,7 @@ test('click should normalize coordinates using preview offsets', async () => {
 
   HandleClick.handleClick(uid, hdId, 31, 45, 20, 30)
 
-  expect(receivedCoordinates).toEqual({
+  expect(receivedCoordinates).toStrictEqual({
     clientX: 11,
     clientY: 15,
   })

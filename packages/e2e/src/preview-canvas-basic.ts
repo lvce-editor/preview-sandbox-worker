@@ -5,7 +5,6 @@ export const name = 'preview-canvas-basic'
 export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   // Create a temporary HTML file with canvas element
   const tmpDir = await FileSystem.getTmpDir()
-  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Workspace.setUri', tmpDir)
   const filePath = `${tmpDir}/preview-test-canvas.html`
   const html = `<!DOCTYPE html>

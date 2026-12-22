@@ -33,5 +33,5 @@ test('repeated keyboard events keep targeting the same element', async () => {
   HandleKeyup.handleKeyup(uid, 'canvas', ' ', 'event.code')
   HandleKeydown.handleKeydown(uid, 'canvas', ' ', 'event.code')
 
-  expect(events).toEqual(['down:Space', 'up:Space', 'down:Space'])
+  expect(events).toStrictEqual(['down:Space', 'up:Space', 'down:Space'])
 })

@@ -17,7 +17,7 @@ test('captures console messages for a preview', () => {
 
   runtimeConsole.log('ready', circular)
 
-  expect(RuntimeDiagnostics.getRuntimeDiagnostics(7)).toEqual({
+  expect(RuntimeDiagnostics.getRuntimeDiagnostics(7)).toStrictEqual({
     entries: [
       {
         level: 'log',
@@ -40,8 +40,8 @@ test('forwards console warnings to the preview sandbox output channel', async ()
   runtimeConsole.warn('canvas is unavailable')
   await Promise.resolve()
 
-  expect(_mockRpc.invocations).toEqual([['Preview.logWarning', 'canvas is unavailable']])
-  expect(RuntimeDiagnostics.getRuntimeDiagnostics(8).entries).toEqual([
+  expect(_mockRpc.invocations).toStrictEqual([['Preview.logWarning', 'canvas is unavailable']])
+  expect(RuntimeDiagnostics.getRuntimeDiagnostics(8).entries).toStrictEqual([
     {
       level: 'warn',
       message: 'canvas is unavailable',
@@ -79,6 +79,6 @@ test('clears diagnostics independently for each preview', () => {
 
   RuntimeDiagnostics.clear(1)
 
-  expect(RuntimeDiagnostics.getRuntimeDiagnostics(1).entries).toEqual([])
+  expect(RuntimeDiagnostics.getRuntimeDiagnostics(1).entries).toStrictEqual([])
   expect(RuntimeDiagnostics.getRuntimeDiagnostics(2).entries).toHaveLength(1)
 })

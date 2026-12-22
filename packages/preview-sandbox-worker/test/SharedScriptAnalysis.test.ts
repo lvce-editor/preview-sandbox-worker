@@ -13,14 +13,14 @@ test('canvas reservation and script execution share one analysis of each script'
 
   // updateContent reserves canvases before executeScripts exposes top-level vars.
   expect(scripts.map(analyze).reduce((count, result) => count + result.canvasCreationCount, 0)).toBe(1)
-  expect(scripts.map((script) => analyze(script).topLevelVariableNames)).toEqual([['library'], ['canvas']])
+  expect(scripts.map((script) => analyze(script).topLevelVariableNames)).toStrictEqual([['library'], ['canvas']])
   expect(parseScript).toHaveBeenCalledTimes(2)
 
   // Replacing only the scene must not reparse the fixed library.
   const editedScene = `${scene}; document.createElementNS('namespace', 'canvas')`
   expect(analyze(library).canvasCreationCount + analyze(editedScene).canvasCreationCount).toBe(2)
-  expect(analyze(editedScene).topLevelVariableNames).toEqual(['canvas'])
-  expect(analyze(library).topLevelVariableNames).toEqual(['library'])
+  expect(analyze(editedScene).topLevelVariableNames).toStrictEqual(['canvas'])
+  expect(analyze(library).topLevelVariableNames).toStrictEqual(['library'])
   expect(parseScript).toHaveBeenCalledTimes(3)
 })
 
